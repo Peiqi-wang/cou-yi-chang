@@ -14,7 +14,7 @@ const k0=A.kill;A.kill=id=>{const g=by(S.games,id);k0(id);const c=by(S.clubs,g.c
 const c0=A.create;A.create=()=>{const n=S.games.length,rep=D('n-rep');c0();if(S.games.length>n&&rep)A.club(S.games.at(-1).id)};
 const r0=A.rate;A.rate=id=>{const g=by(S.games,id),k=g.mem.filter(u=>u!=='me').map(u=>[u,D('w-'+id+'-'+u)]);r0(id);if(!g.rated)return;k.forEach(([u,v])=>{if(v)lvOf(u)[v]++});S.me.lv.hi++;clr('w-'+id);note('同場有人覺得你的程度比填的高','level')};
 Object.assign(A,{
- club(id){const g=by(S.games,id);if(g.club)return;const d=new Date(g.t),c={id:uid('k'),n:g.title,cat:g.cat,dow:d.getDay(),tm:hm(g.t),v:g.v||VENUES.find(v=>vc(v,g.cat)).id,h:g.h,fee:g.fee,max:g.max,mem:[...g.mem],host:'me',rule:{...g.rule},cnt:g.st==='done'?1:0,on:1,last:g.st==='done'?g.t:0};S.clubs.push(c);g.club=c.id;ensure(c);go('club-'+c.id);toast('已變成固定團，每週自動開')},
+ club(id){const g=by(S.games,id);if(g.club)return;if(!g.v)return toast('私人場地不能變成固定團');const d=new Date(g.t),c={id:uid('k'),n:g.title,cat:g.cat,dow:d.getDay(),tm:hm(g.t),v:g.v||VENUES.find(v=>vc(v,g.cat)).id,h:g.h,fee:g.fee,max:g.max,mem:[...g.mem],host:'me',rule:{...g.rule},cnt:g.st==='done'?1:0,on:1,last:g.st==='done'?g.t:0};S.clubs.push(c);g.club=c.id;ensure(c);go('club-'+c.id);toast('已變成固定團，每週自動開')},
  clubon(id){const c=by(S.clubs,id);c.on=c.on?0:1;ensure(c);toast(c.on?'繼續每週自動開團':'已暫停，不會再自動開')},
  clubout(id){const c=by(S.clubs,id),g=S.games.find(g=>g.club===id&&g.st==='open');S.cf='';if(g)A.leave(g.id);S.clubs=S.clubs.filter(x=>x!==c);S.games.forEach(g=>{if(g.club===id)delete g.club});go('clubs')},
  urg(id){const g=by(S.games,id);if(left(g)<1)return;g.urg=1;g.sent=near4(g).length;toast('已通知 '+g.sent+' 位附近的人（示範）')},
