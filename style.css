@@ -154,3 +154,10 @@ button.hb1{height:46px;min-height:46px;padding:0 8px;border-width:3px}
 #map{z-index:0}.mw:has(.bub) .mt0{opacity:0;pointer-events:none}.mw:has(.bub) .mt0>*{pointer-events:none}
 .demo body:has(.mw)::before{top:auto;bottom:calc(330px + env(safe-area-inset-bottom,0px));font-size:12px;padding:8px 3px}
 #map.off::after{content:"底圖沒載到，圖釘還是可以點";position:absolute;left:0;right:0;top:46%;text-align:center;font-weight:700;color:#4c6b45;pointer-events:none}
+
+/* 活動圖釘做成圓頭像，像一群人站在地圖上 */
+.mk:not(.sm):not(.meat) .mkb{border-radius:50%;inset:0 0 12px;box-shadow:inset 0 0 0 3px #fff}.mk:not(.sm):not(.meat) .mkb>.bust{width:52px;height:52px;border-radius:50%}.mkb .s0 .bust,.mkb .s1 .bust{border-radius:50%}
+.mk small{position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:99px;font-size:11.5px;line-height:1.5;font-weight:900;padding:0 7px;white-space:nowrap}
+#map.far .mkb .s0,#map.far .mkb .s1{display:none}#map.far .mk em{right:-9px;font-size:12px;padding:0 5px}#map.far .mk:not(.sm):not(.meat){width:54px!important;height:64px!important;margin-left:-27px!important;margin-top:-64px!important}#map.far .mk:not(.sm):not(.meat) .mkb>.bust{width:42px;height:42px}#map.far .mkb .ct{left:-9px;top:-9px;width:26px;height:26px}
+/* 拉遠的時候時間會擠在一起，拉近再顯示 */
+#map.far .mk small{display:none}

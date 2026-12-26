@@ -1,6 +1,6 @@
 // 首頁的地圖。圖釘是活動的地點，不是人的位置，我們不追蹤誰在哪
 const MID={中壢:[24.9537,121.2256],內壢:[24.9728,121.2583],平鎮:[24.9459,121.2183],板橋:[25.0143,121.4637],公館:[25.0148,121.5343]};
-let MP=null,MEL=null,MK=null,PO=null,SEL='',MODE='',meMk=null,mePos=null;
+let HOT='',MP=null,MEL=null,MK=null,PO=null,SEL='',MODE='',meMk=null,mePos=null;
 // 私人場地不能給正確位置，隨便偏一點放在那一區就好
 const off=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return[(h%100-50)/9000,((h/100|0)%100-50)/9000]};
 const near=(a,k)=>{const m=MID[a]||MID.中壢,o=off(k);return[m[0]+o[0],m[1]+o[1]]};
@@ -9,11 +9,11 @@ const spots=()=>{for(let i=VENUES.length;i--;)if(VENUES[i].mine)VENUES.splice(i,
 const lm=load;load=x=>{lm(x);S.spots??=[];Object.keys(CAT).forEach(c=>S.rk[c]??={p:1000,st:0});spots();SEL=''};
 // 同一間場館的活動疊成一根圖釘
 function groups(){const m={};search().forEach(g=>{const k=g.priv?'p-'+g.id:g.v;(m[k]??={k,at:gpos(g),gs:[],v:g.priv?null:ven(g.v)}).gs.push(g)});return m}
-const pin=(c,inner,b,x='')=>L.divIcon({className:'mk '+c+' '+x,html:`<div class="mkb">${inner}<i></i></div>${b?`<em>${b}</em>`:''}`,iconSize:x.includes('sm')?[38,46]:[64,76],iconAnchor:x.includes('sm')?[19,46]:[32,76]});
-function gpin(o){const g=o.gs[0],n=o.gs.reduce((a,g)=>a+Math.max(0,left(g)),0),h=[g.host,...g.mem.filter(u=>u!==g.host)].filter(u=>u==='me'||S.users[u]).slice(0,3);return pin(g.cat,`${h[0]?bust(h[0]):ART[g.cat]}${h.slice(1).map((u,i)=>`<span class="s${i}">${bust(u)}</span>`).join('')}<span class="ct">${ART[g.cat]}</span>`,o.gs.length>1?o.gs.length+' 場':n?'缺 '+n:'滿',o.gs.some(g=>g.urg)?'hot':'')}
+const pin=(c,inner,b,x='',t='')=>L.divIcon({className:'mk '+c+' '+x,html:`<div class="mkb">${inner}<i></i></div>${b?`<em>${b}</em>`:''}${t?`<small>${t}</small>`:''}`,iconSize:x.includes('sm')?[38,46]:[64,76],iconAnchor:x.includes('sm')?[19,46]:[32,76]});
+function gpin(o){const g=o.gs[0],n=o.gs.reduce((a,g)=>a+Math.max(0,left(g)),0),h=[g.host,...g.mem.filter(u=>u!==g.host)].filter(u=>u==='me'||S.users[u]).slice(0,3);return pin(g.cat,`${h[0]?bust(h[0]):ART[g.cat]}${h.slice(1).map((u,i)=>`<span class="s${i}">${bust(u)}</span>`).join('')}<span class="ct">${ART[g.cat]}</span>`,o.gs.length>1?o.gs.length+' 場':n?'缺 '+n:'滿',o.gs.some(g=>g.urg||g.id===HOT)?'hot':'',fmt(g.t).replace(/（.*?）/,''))}
 const near1=v=>v&&(!v.la||v.ap)?'<p class="mut">圖釘是大概位置，請看地址</p>':'';
 // 點圖釘跳出來的泡泡
-const bub=o=>o.gs.slice(0,3).map(g=>`<div class="bb"><b>${CAT[g.cat]}${left(g)>0?`<strong>缺 ${left(g)}</strong>`:'<strong>滿了</strong>'}</b><h3>${e(g.title)}</h3><p>${fmt(g.t)}</p><p>${e(place(g))}</p>${g.priv?'':near1(o.v)}<div class="row">${g.my||g.host==='me'?lnk('看活動','game-'+g.id,'btn p'):btn(left(g)>0?'加入':'排候補','join',g.id,'p')+lnk('詳細','game-'+g.id,'btn')}</div></div>`).join('')+(o.gs.length>3?`<p>還有 ${o.gs.length-3} 場，往下滑列表看</p>`:'');
+const bub=o=>o.gs.slice(0,3).map(g=>`<div class="bb"><b>${CAT[g.cat]}${left(g)>0?`<strong>缺 ${left(g)}</strong>`:'<strong>滿了</strong>'}</b><h3>${e(g.title)}</h3><p>${fmt(g.t)}</p><p>${e(place(g))}</p>${g.priv?'':near1(o.v)}<div class="row">${g.my||g.host==='me'?lnk('看活動','game-'+g.id,'btn p'):btn(left(g)>0?'預約加入':'排候補','join',g.id,'p')+lnk('詳細','game-'+g.id,'btn')}</div></div>`).join('')+(o.gs.length>3?`<p>還有 ${o.gs.length-3} 場，往下滑列表看</p>`:'');
 const vbub=v=>`<div class="bb"><b>${[v.c,...(v.cs||[])].map(c=>CAT[c]).join('、')}</b><h3>${e(v.n)}</h3><p>${e(v.ad||v.a)}</p>${near1(v)}<p class="mut">這裡還沒有人開團</p><div class="row">${btn('在這裡開團','at',v.id,'p')}<a class="btn" target="_blank" rel="noopener" href="${dir(v)}">怎麼去</a></div></div>`;
 const dir=v=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(v.ad?v.n+' '+v.ad:vpos(v).join());
 function mk(at,ic,name,fn,z=0){L.marker(at,{icon:ic,title:name,alt:name,zIndexOffset:z,riseOnHover:true}).addTo(MK).on('click',fn)}
@@ -26,13 +26,13 @@ function pins(){if(!MP)return;MK.clearLayers();
 const redraw=()=>dispatchEvent(new Event('redraw'));
 // 整頁會一直重畫，地圖只建一次，搬來搬去就好，不然每按一下都會閃
 function mapHook(name){const s=document.getElementById('mapslot');if(!s){MODE='';return}const md=name==='create'?'pick':'home',ch=md!==MODE;MODE=md;
- if(!MEL){MEL=document.createElement('div');MEL.id='map';s.append(MEL);MP=L.map(MEL,{zoomControl:false,minZoom:9,maxZoom:18}).setView(MID[S.me.area]||MID.中壢,13);MP.attributionControl.setPrefix(false);
+ if(!MEL){MEL=document.createElement('div');MEL.id='map';s.append(MEL);MP=L.map(MEL,{zoomControl:false,zoomSnap:.25,minZoom:9,maxZoom:18}).setView(MID[S.me.area]||MID.中壢,13);MP.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).on('tileerror',()=>MEL.classList.add('off')).on('tileload',()=>MEL.classList.remove('off')).addTo(MP);
-  MK=L.layerGroup().addTo(MP);MP.on('popupclose',x=>{if(x.popup===PO)SEL=''});MP.on('click',x=>{if(MODE!=='pick')return;S.d['n-pin']=[+x.latlng.lat.toFixed(5),+x.latlng.lng.toFixed(5)];save();redraw()})}
+  const zf=()=>MEL.classList.toggle('far',MP.getZoom()<14);MP.on('zoomend',zf);MK=L.layerGroup().addTo(MP);MP.on('popupclose',x=>{if(x.popup===PO)SEL=''});MP.on('click',x=>{if(MODE!=='pick')return;S.d['n-pin']=[+x.latlng.lat.toFixed(5),+x.latlng.lng.toFixed(5)];save();redraw()})}
  else s.append(MEL);
  MP.invalidateSize({pan:false});if(ch){MP.closePopup();SEL='';if(md==='home')home();else{const v=by(VENUES,D('n-v'))||VENUES.find(v=>vc(v,D('n-cat','bad')));MP.setView(D('n-pin',null)||vpos(v),14,{animate:false})}}pins();if(mePos)putMe()}
 // 一打開先看自己那一區，把活動都框進來，沒活動就框場館
-function home(){const a=MID[S.me.area]||MID.中壢,o=Object.values(groups()).map(o=>o.at),p=(o.length?o:VENUES.map(vpos)).filter(p=>Math.hypot(p[0]-a[0],p[1]-a[1])<.06);MP.fitBounds(L.latLngBounds([a,...p]).pad(.05),{paddingTopLeft:[56,(innerWidth<900?250:150)+76],paddingBottomRight:[90,innerWidth<900?215:130],maxZoom:14,animate:false})}
+function home(){const a=MID[S.me.area]||MID.中壢,o=Object.values(groups()).map(o=>o.at),p=(o.length?o:VENUES.map(vpos)).filter(p=>Math.hypot(p[0]-a[0],p[1]-a[1])<.045);MP.fitBounds(L.latLngBounds(p.length?p:[a]),{paddingTopLeft:[56,(innerWidth<900?250:150)+(window.name==='iphone'?120:76)],paddingBottomRight:[90,innerWidth<900?215:130],maxZoom:14,animate:false});MEL.classList.toggle('far',MP.getZoom()<14)}
 function putMe(){meMk?.remove();meMk=L.marker(mePos,{icon:L.divIcon({className:'mk meat',html:`<div class="mkb">${bust('me')}</div>`,iconSize:[52,52],iconAnchor:[26,26]}),title:'你在這裡',alt:'你在這裡',zIndexOffset:400}).addTo(MP)}
 Object.assign(A,{
  locate(){if(!navigator.geolocation)return toast('這個瀏覽器不能定位');toast('定位中');navigator.geolocation.getCurrentPosition(p=>{mePos=[p.coords.latitude,p.coords.longitude];if(MODE!=='home')return;putMe();MP.setView(mePos,15);toast('這是你的位置，只有你看得到')},()=>toast('沒有定位權限，到手機設定打開才能用'),{enableHighAccuracy:true,timeout:9000})},
@@ -47,3 +47,7 @@ V.explore=()=>`<h1 class="sr">活動地圖</h1><div class="mw"><div id="mapslot"
 <div class="fab">${btn('<svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#14204a" stroke-width="2.600" stroke-linecap="round"><circle cx="14" cy="14" r="7" fill="#fff"/><circle cx="14" cy="14" r="2.500" fill="#2b6cff"/><path d="M14 2v5M14 21v5M2 14h5M21 14h5"/></g></svg><span class="sr">我的位置</span>','locate')}<a class="btn p go" href="#arena"><b>配對</b></a></div><div class="ml" id="mlist">${LIVE.mlist()}</div></div>`;
 // 個人頁最上面的評分
 const myStar=()=>{const m=S.me,r=S.records.slice().sort((a,b)=>b.t-a.t).slice(0,4);return`<h2>評分</h2><div class="row">${[1,2,3,4,5].map(n=>`<span class="pst ${m.star&&n<=Math.round(m.star)?'on':''}" aria-hidden="true">★</span>`).join('')}<b>${m.star?m.star+' 星，出席率 '+m.att+'%':'還沒有人評價你'}</b></div><h2>最近玩的</h2>${list(r,r=>`<li class="row sp"><span><b>${CAT[r.cat]}</b> ${r.v&&ven(r.v)?e(ven(r.v).n):'其他場地'}<br><span class="mut">${md(r.t)}，${r.h} 小時</span></span><b>${r.pt==null?r.w+' 勝 '+r.l+' 敗':(r.pt>0?'+':'')+r.pt+' 分'}</b></li>`,'還沒有紀錄，打完一場就會出現')}<p class="mt">${lnk('看完整戰績','record','btn')}</p>`};
+
+// 示範模式：預約後主揪過幾秒會自己同意，地圖上也偶爾有人加入，看起來才像真的在跑
+if(DEMO){const j=A.join;A.join=id=>{j(id);if(by(S.games,id).my==='pend')setTimeout(()=>{if(by(S.games,id)?.my!=='pend')return;const b=document.createElement('button');b.hidden=1;b.dataset.a='simOk';b.dataset.x=id;document.body.append(b);b.click();b.remove()},3200)};
+ let n=0;const come=()=>{if(MODE!=='home'||FX.on||SEL||document.hidden||n>5)return;const o=openGames().filter(g=>!g.my&&g.host!=='me'&&left(g)>1),g=o[Math.floor(Math.random()*o.length)],u=g&&Object.keys(S.users).find(u=>!g.mem.includes(u)&&!g.pend.includes(u)&&!g.wait.includes(u)&&!blocked(u));if(!u)return;n++;g.mem.push(u);HOT=g.id;save();document.getElementById('mlist').innerHTML=LIVE.mlist();pins();toast(usr(u).n+'剛加入「'+g.title+'」');setTimeout(()=>{HOT='';if(MODE==='home')pins()},4000)};setInterval(come,14000)}
