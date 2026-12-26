@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),PARENT={game:'explore',user:'explore',coac
 let last='',pt=[innerWidth/2,innerHeight/2],oldXp=null;
 const io=new IntersectionObserver(es=>es.forEach(x=>{const s=x.target;s.classList.toggle('off',!x.isIntersecting);s.querySelectorAll&&s.pauseAnimations&&(x.isIntersecting&&!calm()?s.unpauseAnimations():s.pauseAnimations())}));
 const watch=r=>r.querySelectorAll('svg.pic,.pose svg').forEach(s=>io.observe(s));
-// 每個 h2 自成一塊面板；場景 section 維持滿版
+// 看到 h2 就切成一塊白底，上面的大圖不切
 const panels=h=>{const out=[];h.split(/(?=<h2>)/).forEach((c,i)=>{const m=i===0&&c.match(/^<section class="stage[\s\S]*?<\/section>/);if(m){out.push(m[0]);c=c.slice(m[0].length)}if(c.trim())out.push(`<section class="panel">${c}</section>`)});return out.join('')};
 function render(keep){
  const[n,...x]=(location.hash.slice(1)||'explore').split('-'),name=Object.hasOwn(V,n)?n:'explore',cur=PARENT[name]||name,f=document.activeElement?.id,m=S.me;
@@ -18,7 +18,7 @@ function render(keep){
  document.querySelectorAll('.chat').forEach(c=>c.scrollTop=c.scrollHeight);
  if(name==='warm')warm($('wc'));const h=location.hash;if(h!==last){if(last)scrollTo(0,0);last=h}
 }
-// 哪些動作成功後要演出。回傳前先記下狀態，成功才播
+// 做完哪些事要跳大畫面。沒成功就不會跳
 const G=id=>by(S.games,id),O=id=>by(S.orders,id),art=g=>hero('me',g);
 const SHOW={
  join:id=>{const g=G(id);if(g?.my==='pend')return()=>({t:'送出報名',s:'等主揪同意',art:art(g.cat),auto:1300});if(g?.my==='in')return()=>({t:'救援成功',s:'直接加入，打完多拿 30 經驗',art:art(g.cat),conf:1})},
@@ -58,9 +58,9 @@ document.addEventListener('input',ev=>{const t=ev.target;if(!t.id||t.type==='fil
  if(t.id==='n-game'){delete S.d['n-max'];delete S.d['n-h']}
  save();const u=t.dataset.u;if(u&&!ev.isComposing)live(u);if('r' in t.dataset)render(true)});
 document.addEventListener('compositionend',ev=>{const t=ev.target;if(t.dataset?.u){S.d[t.id]=t.value;live(t.dataset.u)}});
-// 進活動頁時，從手指點的位置展開
+// 點進活動頁，畫面從手指按的地方打開
 addEventListener('hashchange',()=>{S.cf='';clr('s-');clr('t-');clr('m-');clr('w-');save();const go=/^#(game|coach|order)-/.test(location.hash)&&!calm(),r=$('iris');if(go){r.style.setProperty('--x',pt[0]+'px');r.style.setProperty('--y',pt[1]+'px');r.className='';void r.offsetWidth;r.className='on';setTimeout(render,190)}else render()});
-// 陪練卡隨游標傾斜
+// 滑鼠移到陪練卡上，卡片會跟著歪
 document.addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse'||calm())return;const c=ev.target.closest?.('.hold');document.querySelectorAll('.hold[data-t]').forEach(x=>{if(x!==c){x.style.transform='';delete x.dataset.t}});if(!c)return;const b=c.getBoundingClientRect(),x=(ev.clientX-b.x)/b.width-.5,y=(ev.clientY-b.y)/b.height-.5;c.dataset.t=1;c.style.transform=`perspective(700px) rotateY(${x*14}deg) rotateX(${-y*12}deg) translateY(-5px)`});
 setInterval(()=>{const k=$('tick');if(k)k.textContent=Math.floor((Date.now()-k.dataset.t)/6e4)+' 分鐘';const c=document.querySelector('[data-cd]');if(c)c.innerHTML=cd(+c.dataset.cd)},1000);
 const pick0=A.pick;A.pick=x=>{pick0(x);if(x.startsWith('rt:'))delete S.d['r-cat']};

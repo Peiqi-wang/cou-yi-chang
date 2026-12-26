@@ -1,4 +1,4 @@
-// 大廳、找團卡、陪練卡、個人頁，以及等級、任務、徽章
+// 大廳跟「我的」，等級、任務、徽章也放這
 const lv=x=>Math.floor(x/100)+1,rank=l=>l<3?'新手上場':l<6?'常客':l<10?'主力':l<15?'隊長':'傳奇';
 const QUEST=[['join','報名一場活動',1,20],['ci','到場打卡',1,30],['rate','評價同場的人',1,20],['make','自己開一團',1,30]];
 const xp=n=>{S.me.xp+=n};
@@ -29,7 +29,7 @@ return`<section class="stage prof"><div class="rays"></div><svg class="me" viewB
 });
 LIVE.prev=()=>{const c=D('n-cat','bad'),n=Math.max(2,Math.min(20,+D('n-max',defMax(c))||2));return pic({cat:c,max:n,mem:['me']},1)};
 
-// 背景依現在時間換天色
+// 背景會跟著現在幾點換，晚上有星星
 function sky(){const h=new Date().getHours(),k=h<5||h>=19?'night':h<10?'dawn':h<16?'day':'dusk';document.documentElement.dataset.sky=k;const st=Array.from({length:34},(_,i)=>`<circle class="tw" style="animation-delay:-${i%5}s" cx="${(i*137)%1200}" cy="${(i*71)%330}" r="${1.2+i%3*.7}" fill="#fff"/>`).join(''),cl=(x,y,s,d)=>`<g class="cloud" style="animation-duration:${d}s"><path transform="translate(${x} ${y}) scale(${s})" d="M0 40Q-4 18 20 18 28-6 54 2 78-10 90 16 116 14 114 40Z" fill="#fff" fill-opacity="${k==='night'?.13:.5}"/></g>`,win=Array.from({length:46},(_,i)=>`<rect x="${40+(i*97)%1130}" y="${655+(i*43)%110}" width="7" height="9" rx="1.5"/>`).join('');
 document.getElementById('sky').innerHTML=`<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">${k==='night'?st:''}<circle cx="985" cy="150" r="${k==='night'?44:62}" fill="${{night:'#fff3c9',dawn:'#ffe29a',day:'#fff2b0',dusk:'#ffd36b'}[k]}"/>${k==='night'?'<circle cx="1003" cy="138" r="38" fill="var(--s1)"/>':'<circle cx="985" cy="150" r="92" fill="#fff" fill-opacity=".16"/>'}${cl(90,130,1.5,70)}${cl(640,70,1.1,95)}${cl(860,300,1.9,60)}${cl(260,380,1.2,85)}
 <path d="M0 640H60V590H130V630H180V560H250V620H330V585H400V640H470V570H520V545H560V570H610V630H700V600H770V560H850V620H920V580H990V630H1060V595H1130V640H1200V800H0Z" fill="var(--h1)"/><path d="M0 700H70V640H150V690H230V655H300V710H360Q480 610 600 610T840 710H900V650H980V690H1050V660H1130V700H1200V800H0Z" fill="var(--h2)"/><path d="M392 700Q490 634 600 634T808 700Z" fill="#fff" fill-opacity=".18"/><g fill="#ffe08a" fill-opacity="${k==='day'?.35:.85}">${win}</g><path d="M0 770Q150 740 300 765T620 762 930 768 1200 756V800H0Z" fill="var(--h3)"/></svg>`}

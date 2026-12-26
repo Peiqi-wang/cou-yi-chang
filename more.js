@@ -1,9 +1,9 @@
-// 固定團、急徵、排點記分、程度回報、行程分享、球友、排行榜、月曆
+// 後來加的功能都丟這：固定團、急徵、排點、球友、月曆那些
 const UM={u1:['bad','中壢','初階'],u2:['bad','內壢','中階'],u3:['bad','板橋','系隊'],u4:['mj','內壢','會基本台數'],u5:['board','公館','玩過幾次'],u6:['board','中壢','老手局'],u7:['mj','內壢','新手友善'],u8:['bad','平鎮','新手'],u9:['mj','中壢','熟手']};
 const TY=['中壢','內壢','平鎮'],LV=['新手','初階','中階','系隊或熟手'],DOW='日一二三四五六';
 const lvOf=u=>u==='me'?S.me.lv:(S.users[u].lv??=!DEMO?{ok:0,hi:0,lo:0}:{ok:8+u.charCodeAt(1)%4,hi:u==='u3'?0:1,lo:u==='u7'?5:1});
 const near4=g=>Object.entries(UM).filter(([u,[c,a]])=>c===g.cat&&!g.mem.includes(u)&&!g.pend.includes(u)&&!blocked(u)&&(a===area(g)||TY.includes(a)&&TY.includes(area(g)))).map(x=>x[0]);
-// 固定團：沒有下一場就自動開
+// 固定團這週打完，就自動開下週的
 function ensure(c){if(!c.on||S.games.some(g=>g.club===c.id&&['open','live'].includes(g.st)))return;const[h,m]=c.tm.split(':').map(Number);let d=0,t;do{t=at(d++,h,m)}while(new Date(t).getDay()!==c.dow||t<=Math.max(Date.now(),(c.last||0)+DAY));S.games.push({id:uid('g'),club:c.id,cat:c.cat,title:c.n,host:c.host,my:'in',t,h:c.h,v:c.v,fee:c.fee,max:c.max,mem:[...c.mem],wait:[],pend:[],rule:{...c.rule},note:'固定團每週自動開，請假的位置會開放給其他人。',st:'open'})}
 const load0=load;load=x=>{load0(x);const m=S.me;m.fav??=DEMO?['u2','u6']:[];m.lv??=DEMO?{ok:9,hi:2,lo:1}:{ok:0,hi:0,lo:0};m.alert??=1;S.clubs??=!DEMO?[]:[{id:'k1',n:'平鎮固定羽球團',cat:'bad',dow:(new Date().getDay()+3)%7,tm:'20:00',v:'v3',h:2,fee:200,max:8,mem:['u2','u1','u8','u3','me','u5'],host:'u2',rule:{level:'初階',ball:'羽毛球（均攤）',floor:'PU 地墊',rot:'雙打輪轉'},cnt:11,on:1}];
  if(DEMO&&!S.games.some(g=>g.id==='g8'))S.games.push({id:'g8',cat:'bad',title:'臨時少一個，快來救援',host:'u8',t:new Date().getHours()<17?at(0,20):at(1,12),h:2,v:'v3',fee:150,max:4,mem:['u8','u1','u2'],wait:[],pend:[],rule:{level:'新手',ball:'塑膠球',floor:'木地板',rot:'雙打輪轉'},note:'有人臨時生病，急徵一位。',st:'open',urg:1});
@@ -32,7 +32,7 @@ Object.assign(A,{
 const tripTxt=(x,w)=>`我要去${w}\n時間：${fmt(x.t)} 到 ${hm(x.t+x.h*36e5)}\n地點：${x.priv?x.area+' '+x.addr:ven(x.v).n+'（'+ven(x.v).a+'）'}\n結束後會再跟你說。`;
 const trip=(k,x,w)=>`<h2>告訴家人你在哪</h2><p class="box pre">${e(tripTxt(x,w))}</p><div class="row mt">${btn('複製這段','copy',tripTxt(x,w),'p')}${['done','released'].includes(x.st)?x.safe?'<b class="ok">'+hm(x.safe)+' 已平安到家</b>':btn('我平安到家了','safe',k+':'+x.id):''}</div>`;
 const team=(a,l)=>`<div class="tm"><div class="row">${a.map(u=>`<span>${bust(u)}<b>${e(usr(u).n)}</b></span>`).join('')}</div>${l}</div>`;
-// 活動頁的額外區塊
+// 活動頁下面多出來的那幾塊
 function more(g){if(g.my!=='in'||g.st==='cancel')return'';let o='';const c=by(S.clubs,g.club);
  if(DEMO&&g.st==='open'&&left(g)>0&&g.t-Date.now()<2*DAY)o+=`<h2>缺人急徵</h2>${g.urg?`<p>急徵中${g.sent!=null?`，已通知 ${g.sent} 位附近、常玩${CAT[g.cat]}的人`:''}。報名的人不用等同意。</p>`:`<p>48 小時內開始還缺人，可以通知附近常玩${CAT[g.cat]}的人，報名直接加入。</p><p class="mt">${btn('發出急徵','urg',g.id,'p')}</p>`}`;
  if(g.st==='live'&&g.mem.length>1)o+=g.cat==='bad'?`<h2>排點</h2>${g.cur?`<div class="vs">${team(g.cur.a,btn('這隊贏','win',g.id+':0','p'))}<em>VS</em>${team(g.cur.b,btn('這隊贏','win',g.id+':1','p'))}</div><div class="row mt">${btn('重新排','rot',g.id)}${g.hist.length?btn('上一場按錯了','unwin',g.id):''}</div><div class="mt">${g.mem.map(u=>`<span class="tag">${e(usr(u).n)} 打 ${g.hist.filter(m=>[...m.a,...m.b].includes(u)).length} 場</span>`).join('')}</div>`:`<p>自動排上場順序，打最少場的人先上，結束後勝敗會帶進戰績。</p><p class="mt">${btn('開始排點','rot',g.id,'p')}</p>`}`:`<h2>記分板</h2><p class="mut">只記積分，不能算錢。結束後你的分數會帶進戰績。</p>${list([...g.mem].sort((a,b)=>(g.pts?.[b]||0)-(g.pts?.[a]||0)),u=>`<li class="row sp"><span class="row">${bust(u)}<b>${e(usr(u).n)}</b></span><span class="row pt">${btn('-10','pt',g.id+':'+u+':-10')}<b class="big">${g.pts?.[u]||0}</b>${btn('+10','pt',g.id+':'+u+':10')}</span></li>`)}`;

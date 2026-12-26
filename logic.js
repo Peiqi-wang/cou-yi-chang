@@ -1,6 +1,7 @@
-// 狀態與規則。所有會改資料的動作都在 A，之後可逐一換成 API 呼叫。
+// 資料都放 S，按鈕按下去做的事都放 A
+// 以後接後端就從 A 這邊一個一個換
 const KEY=DEMO?'cou-yi-chang-1':'cou-yi-chang-real-1';let S;
-let load=x=>{S=x&&x.v===1?x:seed();S.me.xp??=DEMO?360:0;S.me.look??=[0,0,0,0,2];S.q??={join:0,ci:0,rate:0,make:0,got:{}};S.snd??=1;if(!S.sv2){S.sv2=1;S.snd=1;S.mus=1;S.mute=0}S.ev??=[];const n=Math.round((today()-S.day)/DAY);if(n>0&&DEMO){ // 隔天再開時，把未結束的範例往後移，避免全部過期
+let load=x=>{S=x&&x.v===1?x:seed();S.me.xp??=DEMO?360:0;S.me.look??=[0,0,0,0,2];S.q??={join:0,ci:0,rate:0,make:0,got:{}};S.snd??=1;if(!S.sv2){S.sv2=1;S.snd=1;S.mus=1;S.mute=0}S.ev??=[];const n=Math.round((today()-S.day)/DAY);if(n>0&&DEMO){ // 假資料的日期會過期，隔天打開就整批往後挪
  [...S.games,...S.orders].forEach(g=>{if(!g.club&&!['done','released','refunded','cancel'].includes(g.st))g.t+=n*DAY});S.slots.forEach(s=>s.t+=n*DAY);S.day=today()}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const D=(id,def='')=>S.d[id]??def,clr=p=>Object.keys(S.d).forEach(k=>k.startsWith(p)&&delete S.d[k]);
@@ -15,9 +16,9 @@ const left=g=>g.max-g.mem.length,late=x=>x.t-Date.now()<DAY;
 const rate=o=>(o.role==='coach'?S.me.coach.done:by(S.coaches,o.c).orders)>=20?.15:.2;
 const other=o=>o.role==='coach'?o.cu:by(S.coaches,o.c).u;
 const blocked=id=>S.me.block.includes(id);
-// 違規字過濾：賭博字眼全站擋；私下聯絡與轉帳只擋陪練訂單聊天室
+// 擋字：賭博的到處都擋，加 LINE、轉帳這種只擋陪練的聊天室
 const BAD=[[/賭|現金輸贏|抽頭/,'不能談現金輸贏',1],[/line\s*id|加\s*(我)?\s*(line|賴)|私下|轉帳|匯款|匯給|ig[:：]/i,'請不要私下聯絡或轉帳，付款都走平台才有保障',0]];
-// 搜尋與客服共用同一套條件解析
+// 把「週末中壢羽球新手」這種話拆成條件，搜尋跟客服都用這個
 function parse(q){const f={};if(/羽球|打球|臨打/.test(q))f.cat='bad';if(/桌遊|卡坦|阿瓦隆/.test(q))f.cat='board';if(/麻將|三缺一/.test(q))f.cat='mj';
  f.area=AREAS.find(a=>q.includes(a));if(/新手|初學/.test(q))f.nb=1;
  const w=new Date().getDay();if(/今天|今晚/.test(q))f.days=[0];else if(/明天|明晚/.test(q))f.days=[1];else if(/後天/.test(q))f.days=[2];else if(/週末|周末|假日/.test(q))f.days=w===0?[0]:[6-w,7-w];else{const m=q.match(/(?:週|周|星期|禮拜)([一二三四五六日天])/);if(m){const k='日一二三四五六'.indexOf(m[1]==='天'?'日':m[1]);f.days=[(k-w+7)%7]}}

@@ -1,4 +1,4 @@
-// 競技：段位、快速配對、對戰演出、宿敵、暖身小遊戲
+// 比輸贏的都在這：段位、配對、宿敵、小遊戲
 const TIER=[['青銅','#c9824e','#8a4a22'],['白銀','#dbe4f5','#8b9bbf'],['黃金','#ffd64a','#d18f00'],['白金','#8ff0dd','#159a86'],['鑽石','#8fc7ff','#2b6cff'],['王者','#ff8a7d','#cf2a22']];
 const UR={u1:1310,u2:1455,u3:1620,u4:1290,u5:1180,u6:1390,u7:1040,u8:1120,u9:1350};
 const tier=p=>Math.max(0,Math.min(5,Math.floor((p-800)/200))),div=p=>tier(p)===5?'':['III','II','I'][Math.max(0,Math.min(2,Math.floor(((p-800)%200)/66.7)))],tname=p=>TIER[tier(p)][0]+(div(p)?' '+div(p):'');
@@ -8,10 +8,10 @@ const season=()=>{const n=new Date,q=Math.floor(n.getMonth()/3);return Math.max(
 const load1=load;load=x=>{load1(x);S.rk??=DEMO?{bad:{p:1348,st:2},board:{p:1085,st:0},mj:{p:1165,st:1}}:{bad:{p:1000,st:0},board:{p:1000,st:0},mj:{p:1000,st:0}};S.riv??=DEMO?{u1:[3,5],u3:[1,4]}:{};S.hs??=0;S.games.forEach(g=>g.rk??=['g1','g3','g5','g7','g8'].includes(g.id)||g.club?1:0)};
 const odds=(a,b)=>1/(1+10**((b-a)/400));
 function gain(c,u,d){if(u==='me'){const r=S.rk[c],t=tier(r.p);r.p=Math.max(800,r.p+d);if(tier(r.p)>t)S.tu=r.p}else if(S.users[u])S.users[u].p=Math.max(800,pts(u,c)+d)}
-// 羽球：每一小場結束就結算
+// 羽球打完一小場就算一次分，贏比自己強的加比較多
 const w0=A.win;A.win=x=>{const[id,w]=x.split(':'),g=by(S.games,id),m=g.cur&&{...g.cur};if(!m)return;const W=+w?m.b:m.a,L=+w?m.a:m.b,d=ranked(g)?Math.max(4,Math.round(32*(1-odds(avg(W,g.cat),avg(L,g.cat))))):0;w0(x);const h=g.hist.at(-1);h.d=d;h.st=S.rk[g.cat].st;W.forEach(u=>gain(g.cat,u,d));L.forEach(u=>gain(g.cat,u,-d));const me=W.includes('me')?1:L.includes('me')?-1:0;h.me=me;if(me){const r=S.rk[g.cat];if(ranked(g))r.st=me>0?r.st+1:0;(me>0?L:W).forEach(u=>{if(S.users[u])(S.riv[u]??=[0,0])[me>0?0:1]++})}};
 const uw0=A.unwin;A.unwin=id=>{const g=by(S.games,id),h=g.hist.at(-1);uw0(id);if(!h)return;const W=h.w?h.b:h.a,L=h.w?h.a:h.b;W.forEach(u=>gain(g.cat,u,-(h.d||0)));L.forEach(u=>gain(g.cat,u,h.d||0));S.tu=0;S.rk[g.cat].st=h.st;if(h.me)(h.me>0?L:W).forEach(u=>{if(S.riv[u])S.riv[u][h.me>0?0:1]--})};
-// 桌上遊戲：用名次結算
+// 桌遊跟麻將等整場結束，看名次算分
 const f1=A.finish;A.finish=id=>{const g=by(S.games,id),lv=g.st==='live';f1(id);if(!lv||g.cat==='bad'||!ranked(g)||!g.pts||g.mem.length<2)return;const s=u=>g.pts[u]||0,D0=g.mem.map(u=>[u,Math.round(g.mem.filter(v=>v!==u).reduce((a,v)=>a+(s(u)>s(v)?1:s(u)<s(v)?0:.5)-odds(pts(u,g.cat),pts(v,g.cat)),0)*32/(g.mem.length-1))]);D0.forEach(([u,d])=>gain(g.cat,u,d));g.rd=D0.find(x=>x[0]==='me')[1];const r=S.rk[g.cat];r.st=g.rd>0?r.st+1:0};
 const mvp=g=>{const n={};(g.hist||[]).forEach(m=>(m.w?m.b:m.a).forEach(u=>n[u]=(n[u]||0)+1));const a=Object.entries(n).sort((x,y)=>y[1]-x[1]);return a[0]&&{u:a[0][0],n:a[0][1]}};
 const clash=g=>S.games.some(x=>x!==g&&x.my==='in'&&['open','live'].includes(x.st)&&x.t<g.t+g.h*36e5&&g.t<x.t+x.h*36e5);
@@ -20,7 +20,7 @@ const pm=()=>D('pm',S.me.like||'bad');
 A.qjoin=id=>{if(!can())return;const g=by(S.games,id);A.join(id);if(g.my==='pend'){g.pend=g.pend.filter(u=>u!=='me');g.mem.push('me');g.my='in'}};
 A.duel=u=>{const c=UM[u][0];clr('n-');Object.assign(S.d,{'n-cat':c,'n-title':'和'+usr(u).n+'再戰一場','n-inv':[u],'n-rk':true});if(c==='bad')S.d['n-max']=4;go('create')};
 const c1=A.create;A.create=()=>{const n=S.games.length,r=D('n-rk');c1();if(S.games.length>n)S.games.filter(g=>g.host==='me'&&g.rk==null).forEach(g=>g.rk=r?1:0)};
-// 快速配對
+// 按「開始配對」之後的流程
 let mm={};
 function closeMM(){clearInterval(mm.i);clearTimeout(mm.t);const m=document.getElementById('mm');m.className='';m.innerHTML='';duck(0);mm={}}
 A.match=()=>{if(!can())return;mm={c:pm(),k:0};hunt()};
@@ -38,20 +38,20 @@ function found(m,g,n){const c=g.cat,near=g.mem.slice(0,3),[a,b]=split2(['me',...
  m.innerHTML=`<div class="vsbg"></div><div class="mmc wide" role="dialog" aria-modal="true" aria-label="找到對手"><h2>找到了</h2><div class="arena2">${side(a,c,'l')}<em>VS</em>${side(b,c,'r')}</div><div class="mminfo"><h3>${e(g.title)}</h3><p>${fmt(g.t)}，${e(place(g))}，每人 ${money(g.fee)}</p><p>${ranked(g)?`排位賽，預估勝率 ${pr}%`:'切磋場，不計排位分'}</p><div class="fuse"><i></i></div><div class="row">${btn('接受挑戰','mmgo',g.id,'p go')}${n>1?btn('換一場','mmnext'):''}${btn('先不要','mmno')}</div></div></div>`;m.querySelector('.go').focus({preventScroll:true});
  mm.t=setTimeout(()=>{closeMM();sfx('late');toast('時間到，配對取消')},20000)}
 document.addEventListener('keydown',ev=>{const m=document.getElementById('mm');if(!m.className)return;if(ev.key==='Escape')A.mmno();if(ev.key==='Tab'){const b=[...m.querySelectorAll('button')],i=b.indexOf(document.activeElement);ev.preventDefault();b[(i+(ev.shiftKey?b.length-1:1))%b.length]?.focus()}});
-// 大廳競技場
+// 大廳最上面那一大塊
 const foe=()=>Object.entries(S.riv).filter(([u])=>S.users[u]&&!blocked(u)).sort((a,b)=>(b[1][1]-b[1][0])-(a[1][1]-a[1][0]))[0];
 function arena(){const c=pm(),r=S.rk[c],p=r.p,wait=pool(c),n=S.games.filter(g=>g.my==='in'&&['open','live'].includes(g.st)).sort((a,b)=>a.t-b.t)[0],need=200-(p-800)%200,fo=foe(),cs=Object.keys(UM).filter(u=>UM[u][0]===c&&!blocked(u)).slice(0,3);
  return`<section class="stage arena ${c}"><h1 class="sr">大廳</h1>${pic({cat:c,max:4,mem:['me',...cs]},1)}<div class="ab"><div class="tabs">${Object.entries(CAT).map(([k,t])=>`<button type="button" data-a="pick" data-x="pm:${k}" aria-pressed="${c===k}">${t}</button>`).join('')}</div><div class="rkrow">${emb(p,'lg')}<div><b class="tn">${tname(p)}</b><div class="bar"><i style="width:${(p-800)%200/2}%"></i></div><span>${p} 分${tier(p)<5?'，再 '+need+' 分升'+TIER[tier(p)+1][0]:''}</span></div>${r.st>1?`<b class="streak"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1q8 7 6 13 2-1 2-4 4 6 1 11-3 6-9 6T3 21Q0 13 8 9q1-4 4-8Z" fill="#ff7a2f" stroke="${K}" stroke-width="2"/><path d="M12 14q5 4 3 8-1 3-3 3t-3-3q-1-4 3-8Z" fill="#ffe066"/></svg>${r.st} 連勝</b>`:''}</div>
  <button type="button" class="fight" data-a="match"><b>開始配對</b><span>${wait.length?wait.length+' 場正在等你':DEMO?'現在沒空位，也可以自己開':'目前還沒有人開團'}</span></button><div class="row ctr">${lnk('暖身小遊戲','warm','btn')}${lnk('排位榜','rank','btn')}</div><p class="ssn">本季還有 ${season()} 天</p></div></section>
  ${S.me.in&&n?`<a class="nextm" href="#game-${n.id}"><div><span>下一場</span><b>${e(n.title)}</b><span>${fmt(n.t)}，${e(place(n))}</span></div><div class="cd" data-cd="${n.t}">${cd(n.t)}</div></a>`:''}
  ${S.me.in&&fo?`<section class="foe"><div class="ff">${bust('me')}<b>${fo[1][0]}</b><em>:</em><b>${fo[1][1]}</b>${bust(fo[0])}</div><div><h2>${e(usr(fo[0]).n)}${fo[1][1]>fo[1][0]?`領先你 ${fo[1][1]-fo[1][0]} 場`:fo[1][1]===fo[1][0]?'和你打平':'被你壓著打'}</h2><p>${fo[1][1]>fo[1][0]?'去討回來':'再贏一次'}</p></div>${btn('下戰帖','duel',fo[0],'p')}</section>`:''}`}
-// 活動頁：排位資訊
+// 活動頁裡面講排位的那塊
 function rkBox(g){const c=g.cat,o=avg(g.mem.filter(u=>u!=='me'),c);if(g.st==='cancel')return'';if(!ranked(g))return g.st==='open'?'<h2>切磋場</h2><p>這場不計排位分，輸贏不影響段位。</p>':'';const p=pts('me',c),n=(g.hist||[]).filter(h=>h.me),d=g.rd??n.reduce((a,h)=>a+h.me*h.d,0),m=mvp(g);
  return`<h2>排位賽</h2><div class="rkcmp"><div>${emb(p)}<b>你</b><span>${p}</span></div><em>VS</em><div>${emb(o)}<b>平均</b><span>${Math.round(o)}</span></div></div>${n.length||g.rd!=null?`<p class="mt">這場目前 <b class="big ${d<0?'red':'ok'}">${d>0?'+':''}${d}</b> 分</p>`:`<p class="mt">${o>p+60?'對手比你強，贏了加比較多分。':o<p-60?'你的分數比較高，輸了扣比較多。':'實力很接近。'}</p>`}${m&&g.st==='done'?`<p>本場 MVP：<b>${e(usr(m.u).n)}</b>，贏 ${m.n} 場</p>`:''}`}
 V.rank=()=>{const k=D('rb',pm()),at=k==='att',a=at?crowns():['me',...Object.keys(UM).filter(u=>UM[u][0]===k&&S.users[u].st!=='banned')].map(u=>({u,p:usr(u)})).sort((x,y)=>pts(y.u,k)-pts(x.u,k)),t=[a[1],a[0],a[2]],i=a.findIndex(x=>x.u==='me'),up=a[i-1];
  return`<section class="stage prof"><div class="rays"></div><svg class="me" viewBox="0 0 320 190" aria-hidden="true">${t.map((z,i)=>{if(!z)return'';const x=[65,160,255][i],h=[48,72,32][i];return`<path d="M${x-44} ${190-h}h88v${h}h-88Z" fill="${['#cfd9f2','#ffcc2f','#e8a06a'][i]}" stroke="${K}" stroke-width="2.500"/><text x="${x}" y="184" text-anchor="middle" font-size="24" font-weight="900" fill="${K}">${[2,1,3][i]}</text>${chr(z.u,x,190-h,1,{gear:at?'':k})}`}).join('')}</svg><div class="sb"><div><h1>${at?'出席榜':'排位榜'}</h1><p>${at?'比誰最守約，同分再比評價。':'本季還有 '+season()+' 天。只算排位賽，切磋場不計分。'}</p></div></div></section>
  <div class="chips">${[...Object.entries(CAT),...(DEMO?[['att','出席']]:[])].map(([v,n])=>`<button type="button" data-a="pick" data-x="rb:${v}" aria-pressed="${k===v}">${n}</button>`).join('')}</div>${!at?`<div class="box mt row sp"><p>${up?`你第 ${i+1} 名，再 <b class="big">${pts(up.u,k)-pts('me',k)+1}</b> 分就超過${e(up.p.n)}`:a.length<2?'還沒有對手，先到球友頁把朋友加進來':'你是第 1 名，守住它'}</p>${up?btn('挑戰'+e(up.p.n),'duel',up.u,'p'):''}</div>`:''}<h2>名次</h2>${list(a,({u,p},i)=>`<li class="row sp ${u==='me'?'mine':''}"><span class="row"><b class="rk">${i+1}</b>${bust(u)}${who(u)}</span><span class="row">${at?`<b>${p.att}%</b><span class="mut">${p.star} 星</span>`:`<span class="mut">${tname(pts(u,k))}</span><b>${pts(u,k)}</b>${emb(pts(u,k))}`}</span></li>`)}<h2>段位怎麼算</h2><p>贏比你強的人加比較多，輸給比你弱的人扣比較多。段位只看排位賽，不能換錢或獎品。</p><div class="tiers">${TIER.map((t,i)=>`<div>${emb(800+i*200)}<b>${t[0]}</b><span>${800+i*200} 起</span></div>`).join('')}</div>`};
-// 暖身小遊戲：抓時機點一下
+// 小遊戲，圈圈縮到白線就點。覺得太難就把 serve 裡面的 1500 調大
 V.warm=()=>`<div class="wtop"><a class="back" href="#explore">‹ 大廳</a><b>最高 ${S.hs} 分</b></div><div class="warm" id="wg"><canvas id="wc" tabindex="0" aria-label="羽球暖身遊戲，圈圈縮到球的位置時點一下，或按空白鍵"></canvas><div class="wov" id="wo"><h1>暖身賽</h1><p>圈圈縮到白線時，點一下回擊。漏 3 球結束。</p><button type="button" class="p go" id="ws">開打</button></div></div>`;
 function warm(cv){if(!cv)return;const box=cv.parentNode,x=cv.getContext('2d'),r=Math.min(2,devicePixelRatio||1),W=box.clientWidth,H=box.clientHeight,ov=document.getElementById('wo');cv.width=W*r;cv.height=H*r;x.scale(r,r);
  const defs=document.querySelector('body>svg defs').innerHTML,svgImg=h=>{const i=new Image,d=document.createElement('div');d.innerHTML=h;i.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(d.firstElementChild));return i},im=(u,back)=>svgImg(`<svg width="384" height="400" viewBox="-46 -92 96 100"><defs>${defs}</defs>${chr(u,0,0,1,{gear:'bad',back})}</svg>`),f=foe()?.[0]||'u1',I=[im('me',1),im(f)],sh=svgImg(`<svg width="140" height="180" viewBox="-15 -25 30 39">${shuttle(1)}</svg>`);

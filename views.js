@@ -1,4 +1,5 @@
-// 畫面。V 是各頁，LIVE 是輸入時即時更新的小區塊。
+// 每一頁長怎樣都在 V，網址 # 後面的字就是頁名
+// LIVE 是邊打字邊更新的那幾塊
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),p2=n=>String(n).padStart(2,'0');
 const ini=n=>/^[a-z]/i.test(n)?n[0].toUpperCase():[...n].slice(-1)[0];
 const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())},hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};

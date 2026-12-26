@@ -1,9 +1,10 @@
-// 美術：角色、場景、道具，全部是 SVG。動畫在 style.css。
+// 人物、球場、牌桌都在這，全部用 SVG 畫，會動的部分寫在 style.css
 const K='#14204a',SKIN=['#ffd9b8','#f3bd91','#d9976a','#a4683f'],HAIR=['#2a1d1a','#6b3a1f','#d98a2b','#e8574e','#3b57c4','#e9e2d0'],SHIRT=['#ffcc2f','#f2443c','#19b58b','#2b6cff','#ff8fb1','#ffffff'];
 const LOOK={me:[0,0,0,0,2],u1:[1,0,1,1,0],u2:[0,1,3,4,0],u3:[2,2,1,2,3],u4:[0,3,2,2,1],u5:[1,0,0,5,1],u6:[0,4,4,1,0],u7:[2,0,5,3,0],u8:[0,1,4,0,2],u9:[1,5,0,1,1],venue:[1,0,5,2,0]};
 const HS=['短髮','刺蝟頭','鮑伯頭','丸子頭','長髮','帽子'],AC=['沒有','眼鏡','頭帶','耳機'];
 const look=u=>u==='me'?S.me.look:LOOK[u]||LOOK.u1;
-// 原點在腳底中央，高約 82。back=背對鏡頭，gear=手上拿的東西
+// 畫一個人。x y 是腳踩的位置，身高差不多 82
+// back 是背對我們，gear 是手上拿什麼
 function chr(u,x,y,s=1,o={}){const[a,b,h,c,k]=look(u),sk=SKIN[a],hr=HAIR[b],sh=SHIRT[c],st=`stroke="${K}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`,d=-((x*7+y*3)%17)/10;
  const under=h===4?`<path d="M-19-58C-22-26-16-28-13-28H13C16-28 22-26 19-58Z" fill="${hr}" ${st}/>`:h===2?`<path d="M-20-58C-23-38-16-38-10-38H10C16-38 23-38 20-58Z" fill="${hr}" ${st}/>`:'';
  const top=[`<path d="M-18-56C-21-82 21-82 18-56 13-66 5-69-4-67-11-66-15-62-18-56Z"/>`,`<path d="M-18-55-23-68-13-69-12-81-2-74 6-84 10-73 22-73 18-55C10-67-8-68-18-55Z"/>`,`<path d="M-19-54C-22-82 22-82 19-54L13-64H-13Z"/>`,`<circle cx="0" cy="-80" r="8"/><path d="M-18-56C-21-81 21-81 18-56 9-70-9-70-18-56Z"/>`,`<path d="M-19-52C-23-82 23-82 19-52 15-66 6-68 0-70-6-68-15-66-19-52Z"/>`,`<path d="M-18-60C-19-82 19-82 18-60Z"/><path d="M-20-60H26C27-65 20-66 14-66H-18Z"/>`][h];
@@ -20,7 +21,7 @@ const ART={bad:`<svg viewBox="-34 -34 68 68" aria-hidden="true"><g class="wob"><
 const pad=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="pad"><ellipse rx="21" ry="8" fill="#ffffff40" stroke="#fff" stroke-width="2.500" stroke-dasharray="6 5"/><path d="M0-34V-14M-10-24H10" stroke="${K}" stroke-width="10" stroke-linecap="round"/><path d="M0-34V-14M-10-24H10" stroke="#ffcc2f" stroke-width="5.500" stroke-linecap="round"/></g></g>`;
 function pic(g,big){const n=g.max,c=g.cat,m=[...g.mem],i=m.indexOf('me');if(i>0){m.splice(i,1);m.unshift('me')}
  const far=Math.ceil(n/2),near=n-far,seat=k=>{const f=k%2===0||k>=near*2,q=f?(k<near*2?k/2:k-near):(k-1)/2;return[f,q]};
- // 每排置中排列
+ // 每排都置中
  const X=(q,t,w)=>200+(q-(t-1)/2)*w,A=[],B=[];for(let k=0;k<n;k++){const[f,q]=seat(k);(f?A:B).push([q,m[k]])}
  const mid=a=>{const t=a.length,o=[...a.keys()].sort((x,y)=>Math.abs(x-(t-1)/2)-Math.abs(y-(t-1)/2));return a.map(([,u],k)=>[o[k],u,t])};
  const row=(a,y,s,w,back)=>mid(a).sort((p,q)=>p[0]-q[0]).map(([q,u,t])=>{const x=X(q,t,Math.min(w,300/t));return u?chr(u,x,y,s,{back,gear:c==='bad'?'bad':''}):pad(x,back?y-14:c==='board'?y-32:y,s)}).join('');
@@ -40,6 +41,6 @@ function pic(g,big){const n=g.max,c=g.cat,m=[...g.mem],i=m.indexOf('me');if(i>0)
 const NAVI={explore:'<path d="M4 13 14 4l10 9v11H4Z" fill="#fff"/><path d="M11 24v-7h6v7" fill="#f2443c"/>',coaches:'<circle cx="14" cy="9" r="5.500" fill="#ffcc2f"/><path d="M4 25q0-9 10-9t10 9Z" fill="#fff"/><path d="m11 18 3 4 3-4" fill="#f2443c"/>',create:'<path d="M14 5v18M5 14h18" stroke-width="5"/>',mine:'<rect x="4" y="6" width="20" height="18" rx="4" fill="#fff"/><path d="M4 12h20V9q0-3-3-3H7Q4 6 4 9Z" fill="#f2443c"/><path d="M9 3v5M19 3v5M9 18l3 3 6-6"/>',record:'<path d="M8 4h12v8q0 6-6 6t-6-6Z" fill="#ffcc2f"/><path d="M8 6H4q0 6 5 7M20 6h4q0 6-5 7M14 18v4M8 25h12" fill="none"/>'};
 const ico=h=>`<svg viewBox="0 0 28 28" aria-hidden="true"><g stroke="#14204a" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" fill="none">${NAVI[h]}</g></svg>`;
 
-// 共用漸層，整頁只放一次
+// 大家共用的漸層，一頁放一次就好
 const G2=(i,...c)=>`<linearGradient id="${i}" x2="0" y2="1">${c.map(([o,h,a=1])=>`<stop offset="${o}" stop-color="${h}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
 document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${G2('gHall',[0,'#0a1f6e'],[.28,'#2450d4'])}${G2('gWood',[0,'#e08f42'],[1,'#f9b968'])}${G2('gCourt',[0,'#0b8468'],[1,'#17b48d'])}${G2('gBeam',[0,'#fff',.42],[1,'#fff',0])}${G2('gCafe',[0,'#ff8f3a'],[.6,'#ffbe5c'])}${G2('gTable',[0,'#f3a856'],[1,'#d57e31'])}${G2('gRoom',[0,'#07424a'],[.4,'#128a80'])}${G2('gMoon',[0,'#ffb35c'],[1,'#ffe6ad'])}${G2('gFloor',[0,'#7c3517'],[1,'#c0672f'])}${G2('gHair',[0,'#fff',.28],[.5,'#fff',0],[1,'#14204a',.25])}<linearGradient id="gShade"><stop offset=".3" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#14204a" stop-opacity="0"/><stop offset="1" stop-color="#14204a" stop-opacity=".3"/></linearGradient><radialGradient id="gFace" cx=".38" cy=".35" r=".75"><stop offset=".4" stop-color="#fff" stop-opacity=".2"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#b3261f" stop-opacity=".25"/></radialGradient><radialGradient id="gVig" cy=".55" r=".72"><stop offset=".62" stop-color="#0a1230" stop-opacity="0"/><stop offset="1" stop-color="#0a1230" stop-opacity=".42"/></radialGradient></defs></svg>`);
