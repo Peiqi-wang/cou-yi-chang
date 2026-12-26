@@ -11,7 +11,7 @@ const lm=load;load=x=>{lm(x);S.spots??=[];Object.keys(CAT).forEach(c=>S.rk[c]??=
 function groups(){const m={};search().forEach(g=>{const k=g.priv?'p-'+g.id:g.v;(m[k]??={k,at:gpos(g),gs:[],v:g.priv?null:ven(g.v)}).gs.push(g)});return m}
 const pin=(c,inner,b,x='')=>L.divIcon({className:'mk '+c+' '+x,html:`<div class="mkb">${inner}<i></i></div>${b?`<em>${b}</em>`:''}`,iconSize:x.includes('sm')?[38,46]:[64,76],iconAnchor:x.includes('sm')?[19,46]:[32,76]});
 function gpin(o){const g=o.gs[0],n=o.gs.reduce((a,g)=>a+Math.max(0,left(g)),0),h=[g.host,...g.mem.filter(u=>u!==g.host)].filter(u=>u==='me'||S.users[u]).slice(0,3);return pin(g.cat,`${h[0]?bust(h[0]):ART[g.cat]}${h.slice(1).map((u,i)=>`<span class="s${i}">${bust(u)}</span>`).join('')}<span class="ct">${ART[g.cat]}</span>`,o.gs.length>1?o.gs.length+' 場':n?'缺 '+n:'滿',o.gs.some(g=>g.urg)?'hot':'')}
-const near1=v=>v&&!v.la?'<p class="mut">圖釘是大概位置，請看地址</p>':'';
+const near1=v=>v&&(!v.la||v.ap)?'<p class="mut">圖釘是大概位置，請看地址</p>':'';
 // 點圖釘跳出來的泡泡
 const bub=o=>o.gs.slice(0,3).map(g=>`<div class="bb"><b>${CAT[g.cat]}${left(g)>0?`<strong>缺 ${left(g)}</strong>`:'<strong>滿了</strong>'}</b><h3>${e(g.title)}</h3><p>${fmt(g.t)}</p><p>${e(place(g))}</p>${g.priv?'':near1(o.v)}<div class="row">${g.my||g.host==='me'?lnk('看活動','game-'+g.id,'btn p'):btn(left(g)>0?'加入':'排候補','join',g.id,'p')+lnk('詳細','game-'+g.id,'btn')}</div></div>`).join('')+(o.gs.length>3?`<p>還有 ${o.gs.length-3} 場，往下滑列表看</p>`:'');
 const vbub=v=>`<div class="bb"><b>${[v.c,...(v.cs||[])].map(c=>CAT[c]).join('、')}</b><h3>${e(v.n)}</h3><p>${e(v.ad||v.a)}</p>${near1(v)}<p class="mut">這裡還沒有人開團</p><div class="row">${btn('在這裡開團','at',v.id,'p')}<a class="btn" target="_blank" rel="noopener" href="${dir(v)}">怎麼去</a></div></div>`;
@@ -31,8 +31,8 @@ function mapHook(name){const s=document.getElementById('mapslot');if(!s){MODE=''
   MK=L.layerGroup().addTo(MP);MP.on('popupclose',x=>{if(x.popup===PO)SEL=''});MP.on('click',x=>{if(MODE!=='pick')return;S.d['n-pin']=[+x.latlng.lat.toFixed(5),+x.latlng.lng.toFixed(5)];save();redraw()})}
  else s.append(MEL);
  MP.invalidateSize({pan:false});if(ch){MP.closePopup();SEL='';if(md==='home')home();else{const v=by(VENUES,D('n-v'))||VENUES.find(v=>vc(v,D('n-cat','bad')));MP.setView(D('n-pin',null)||vpos(v),14,{animate:false})}}pins();if(mePos)putMe()}
-// 一打開先看自己那一區，有活動就把活動都框進來
-function home(){const a=MID[S.me.area]||MID.中壢,p=Object.values(groups()).map(o=>o.at).filter(p=>Math.hypot(p[0]-a[0],p[1]-a[1])<.12);MP.fitBounds(L.latLngBounds([a,...p]).pad(.05),{paddingTopLeft:[56,(innerWidth<900?250:150)+76],paddingBottomRight:[90,innerWidth<900?215:130],maxZoom:14,animate:false})}
+// 一打開先看自己那一區，把活動都框進來，沒活動就框場館
+function home(){const a=MID[S.me.area]||MID.中壢,o=Object.values(groups()).map(o=>o.at),p=(o.length?o:VENUES.map(vpos)).filter(p=>Math.hypot(p[0]-a[0],p[1]-a[1])<.06);MP.fitBounds(L.latLngBounds([a,...p]).pad(.05),{paddingTopLeft:[56,(innerWidth<900?250:150)+76],paddingBottomRight:[90,innerWidth<900?215:130],maxZoom:14,animate:false})}
 function putMe(){meMk?.remove();meMk=L.marker(mePos,{icon:L.divIcon({className:'mk meat',html:`<div class="mkb">${bust('me')}</div>`,iconSize:[52,52],iconAnchor:[26,26]}),title:'你在這裡',alt:'你在這裡',zIndexOffset:400}).addTo(MP)}
 Object.assign(A,{
  locate(){if(!navigator.geolocation)return toast('這個瀏覽器不能定位');toast('定位中');navigator.geolocation.getCurrentPosition(p=>{mePos=[p.coords.latitude,p.coords.longitude];if(MODE!=='home')return;putMe();MP.setView(mePos,15);toast('這是你的位置，只有你看得到')},()=>toast('沒有定位權限，到手機設定打開才能用'),{enableHighAccuracy:true,timeout:9000})},
