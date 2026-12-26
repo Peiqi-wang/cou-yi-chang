@@ -24,20 +24,20 @@ const c1=A.create;A.create=()=>{const n=S.games.length,r=D('n-rk');c1();if(S.gam
 let mm={};
 function closeMM(){clearInterval(mm.i);clearTimeout(mm.t);const m=document.getElementById('mm');m.className='';m.innerHTML='';duck(0);mm={}}
 A.match=()=>{if(!can())return;mm={c:pm(),k:0};hunt()};
-A.mmno=closeMM;A.mmnext=()=>{mm.k++;hunt()};
-A.mmgo=id=>{closeMM();A.qjoin(id)};
+A.mmno=()=>{const h=mm.i&&!document.querySelector('#mm h2')?.textContent.includes('失敗');closeMM();if(h)sfx('cancel')};A.mmnext=()=>{mm.k++;hunt()};
+A.mmgo=id=>{closeMM();sfx('accept');A.qjoin(id)};
 A.mmopen=()=>{const c=mm.c;closeMM();clr('n-');S.d['n-cat']=c;S.d['n-rk']=true;go('create')};
 function hunt(){clearInterval(mm.i);clearTimeout(mm.t);const m=document.getElementById('mm'),c=mm.c,us=Object.keys(S.users),p=pts('me',c);let s=0;duck(1);
  m.className='on';m.innerHTML=`<div class="rays"></div><div class="mmc" role="dialog" aria-modal="true" aria-label="配對中"><h2>配對中</h2><p>${CAT[c]}，${tname(p)} 附近</p><div class="radar"><i></i><i></i><i></i><div class="spin"></div><div class="slot" id="slot">${bust('me')}</div></div><p class="big" id="mms">0.0 秒</p>${btn('取消','mmno')}</div>`;m.querySelector('button').focus({preventScroll:true});
- mm.i=setInterval(()=>{s++;const a=document.getElementById('slot');if(!a)return;a.innerHTML=bust(us[s%us.length]);document.getElementById('mms').textContent=(s/10).toFixed(1)+' 秒';if(s%3===0)beep(300+s*9)},100);
+ mm.i=setInterval(()=>{s++;const a=document.getElementById('slot');if(!a)return;a.innerHTML=bust(us[s%us.length]);document.getElementById('mms').textContent=(s/10).toFixed(1)+' 秒';if(s%5===0)sfx('tick')},100);
  mm.t=setTimeout(()=>{clearInterval(mm.i);const a=pool(c);if(!a.length)return none1(m,c);found(m,a[mm.k%a.length],a.length)},calm()?500:2300)}
-const none1=(m,c)=>{m.innerHTML=`<div class="mmc" role="dialog" aria-modal="true" aria-label="沒有對手"><div class="fxa">${hero('me',c)}</div><h2>現在沒有空位</h2><p>自己開一場，我們會通知附近的人。</p><div class="row">${btn('開一場','mmopen','','p')}${btn('關閉','mmno')}</div></div>`;m.querySelector('button').focus({preventScroll:true})};
+const none1=(m,c)=>{sfx('none');m.innerHTML=`<div class="mmc sad" role="dialog" aria-modal="true" aria-label="配對失敗"><div class="fxa">${hero('me',c)}</div><h2>配對失敗</h2><p>現在沒有空位。自己開一場，我們會通知附近的人。</p><div class="row">${btn('開一場','mmopen','','p')}${btn('關閉','mmno')}</div></div>`;m.querySelector('button').focus({preventScroll:true})};
 const side=(a,c,x)=>`<div class="side ${x}">${a.map((u,i)=>`<div class="fig" style="--i:${i}"><svg viewBox="-36 -92 84 100" aria-hidden="true">${chr(u,0,0,1,{gear:c})}</svg><b>${e(usr(u).n)}</b><span>${tname(pts(u,c))}</span></div>`).join('')}</div>`;
 function split2(l,c){const s=l.slice().sort((a,b)=>pts(b,c)-pts(a,c)),a=[],b=[];s.forEach((u,i)=>(i%4===0||i%4===3?a:b).push(u));return b.includes('me')?[b,a]:[a,b]}
-function found(m,g,n){const c=g.cat,near=g.mem.slice(0,3),[a,b]=split2(['me',...near],c),pr=Math.round(odds(avg(a,c),avg(b,c))*100);beep(392,523,659,1047);
+function found(m,g,n){const c=g.cat,near=g.mem.slice(0,3),[a,b]=split2(['me',...near],c),pr=Math.round(odds(avg(a,c),avg(b,c))*100);sfx('found');
  m.innerHTML=`<div class="vsbg"></div><div class="mmc wide" role="dialog" aria-modal="true" aria-label="找到對手"><h2>找到了</h2><div class="arena2">${side(a,c,'l')}<em>VS</em>${side(b,c,'r')}</div><div class="mminfo"><h3>${e(g.title)}</h3><p>${fmt(g.t)}，${e(place(g))}，每人 ${money(g.fee)}</p><p>${ranked(g)?`排位賽，預估勝率 ${pr}%`:'切磋場，不計排位分'}</p><div class="fuse"><i></i></div><div class="row">${btn('接受挑戰','mmgo',g.id,'p go')}${n>1?btn('換一場','mmnext'):''}${btn('先不要','mmno')}</div></div></div>`;m.querySelector('.go').focus({preventScroll:true});
- mm.t=setTimeout(()=>{closeMM();toast('時間到，配對取消')},20000)}
-document.addEventListener('keydown',ev=>{const m=document.getElementById('mm');if(!m.className)return;if(ev.key==='Escape')closeMM();if(ev.key==='Tab'){const b=[...m.querySelectorAll('button')],i=b.indexOf(document.activeElement);ev.preventDefault();b[(i+(ev.shiftKey?b.length-1:1))%b.length]?.focus()}});
+ mm.t=setTimeout(()=>{closeMM();sfx('late');toast('時間到，配對取消')},20000)}
+document.addEventListener('keydown',ev=>{const m=document.getElementById('mm');if(!m.className)return;if(ev.key==='Escape')A.mmno();if(ev.key==='Tab'){const b=[...m.querySelectorAll('button')],i=b.indexOf(document.activeElement);ev.preventDefault();b[(i+(ev.shiftKey?b.length-1:1))%b.length]?.focus()}});
 // 大廳競技場
 const foe=()=>Object.entries(S.riv).filter(([u])=>S.users[u]&&!blocked(u)).sort((a,b)=>(b[1][1]-b[1][0])-(a[1][1]-a[1][0]))[0];
 function arena(){const c=pm(),r=S.rk[c],p=r.p,wait=pool(c),n=S.games.filter(g=>g.my==='in'&&['open','live'].includes(g.st)).sort((a,b)=>a.t-b.t)[0],need=200-(p-800)%200,fo=foe(),cs=Object.keys(UM).filter(u=>UM[u][0]===c&&!blocked(u)).slice(0,3);

@@ -24,7 +24,7 @@ const SHOW={
  join:id=>{const g=G(id);if(g?.my==='pend')return()=>({t:'送出報名',s:'等主揪同意',art:art(g.cat),auto:1300});if(g?.my==='in')return()=>({t:'救援成功',s:'直接加入，打完多拿 30 經驗',art:art(g.cat),conf:1})},
  rot:id=>{const g=G(id);if(g.cur&&!g.hist.length)return()=>({t:'對決開始',s:g.cur.a.map(u=>usr(u).n).join('、')+' 對 '+g.cur.b.map(u=>usr(u).n).join('、'),art:`<div class="arena2 sm">${side(g.cur.a,g.cat,'l')}<em>VS</em>${side(g.cur.b,g.cat,'r')}</div>`,auto:2400,snd:[262,330,392,523]})},
  win:x=>{const g=G(x.split(':')[0]),h=g.hist.at(-1);if(h?.me)return()=>({t:h.me>0?'勝利':'惜敗',s:h.me>0&&S.rk[g.cat].st>1?S.rk[g.cat].st+' 連勝':h.me>0?'繼續保持':'下一場討回來',art:hero('me',g.cat),tone:h.me>0?'':'lose',conf:h.me>0,rows:ranked(g)?[['排位分',h.d,h.me>0?'+':'-'],['目前',S.rk[g.cat].p]]:null,snd:h.me>0?undefined:[392,330,262]})},
- mmgo:id=>G(id).my==='in'?()=>({t:'應戰',s:fmt(G(id).t)+' 見真章',art:art(G(id).cat),conf:1}):0,
+ mmgo:id=>G(id).my==='in'?()=>({t:'應戰',snd:[],s:fmt(G(id).t)+' 見真章',art:art(G(id).cat),conf:1}):0,
  club:()=>()=>({t:'固定團成立',s:'每週自動開好',art:art(S.clubs.at(-1).cat),conf:1}),
  urg:id=>()=>({t:'急徵發出',s:'通知了 '+G(id).sent+' 位附近的人（示範）',art:'<div class="stamp">急</div>',auto:1600}),
  simOk:id=>()=>({t:'入隊成功',s:G(id).title,art:art(G(id).cat),conf:1}),
@@ -65,6 +65,7 @@ document.addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse'||calm()
 setInterval(()=>{const k=$('tick');if(k)k.textContent=Math.floor((Date.now()-k.dataset.t)/6e4)+' 分鐘';const c=document.querySelector('[data-cd]');if(c)c.innerHTML=cd(+c.dataset.cd)},1000);
 const pick0=A.pick;A.pick=x=>{pick0(x);if(x.startsWith('rt:'))delete S.d['r-cat']};
 document.addEventListener('change',ev=>{const t=ev.target;if(t.type!=='file')return;ev.stopPropagation();const f=t.files[0];if(!f)return;if(S.ev.length>=3)return toast('最多 3 張');const im=new Image,u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.ev.push(c.toDataURL('image/jpeg',.7));URL.revokeObjectURL(u);save();render(true)};im.onerror=()=>toast('這個檔案不是圖片');im.src=u});
+if(window.name==='iphone')document.documentElement.classList.add('ip');
 let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
 const boot=d=>{load(d?.v===1?d:old);sky();setInterval(sky,18e5);render()};
 window.claude?.hot?.snapshot(()=>S);

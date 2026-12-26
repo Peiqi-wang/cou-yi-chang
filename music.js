@@ -39,3 +39,14 @@ A.mute=()=>{S.mute=S.mute?0:1;toast(S.mute?'已靜音':'聲音已打開')};A.mus
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){bgm();ac.suspend().catch(()=>{})}else{audio();bgm()}});
 window.addEventListener('click',()=>{if(S)bgm()}); // 掛在 window，等按鈕動作先跑完
 document.addEventListener('touchstart',()=>{},{passive:true});
+// 配對音效：[頻率, 開始秒, 長度, 音量, 波形, 滑到的頻率]，頻率 0 是敲擊的雜音
+const SFX={
+ tick:[[660,0,.07,.1,'sine']],
+ found:[[70,0,.4,.5,'sine',38],[0,0,.3,.25],[523,.05,.14,.16,'square'],[659,.15,.14,.16,'square'],[784,.25,.14,.16,'square'],[1047,.35,.6,.2,'square'],[1319,.35,.6,.12,'triangle'],[1568,.35,.6,.1,'triangle']],
+ none:[[392,0,.2,.2,'triangle'],[370,.22,.2,.2,'triangle'],[349,.44,.2,.2,'triangle'],[330,.66,.75,.24,'triangle',247],[82,.66,.6,.3,'sine',55]],
+ cancel:[[494,0,.1,.18,'triangle'],[330,.1,.2,.18,'triangle']],
+ late:[[220,0,.18,.18,'square'],[220,.25,.18,.18,'square'],[165,.5,.5,.2,'square',110]],
+ accept:[[0,0,.12,.3],[180,0,.22,.45,'sine',50],[784,.03,.1,.16,'square'],[1175,.12,.35,.18,'square']]};
+function sfxOn(c,out,name,t){SFX[name].forEach(([f,s,d,v,ty,to])=>{const g=c.createGain();let x;g.gain.setValueAtTime(.0001,t+s);g.gain.exponentialRampToValueAtTime(v,t+s+.008);g.gain.exponentialRampToValueAtTime(.0001,t+s+d);if(f){x=c.createOscillator();x.type=ty;x.frequency.setValueAtTime(f,t+s);if(to)x.frequency.exponentialRampToValueAtTime(to,t+s+d)}else{const b=c.createBuffer(1,Math.ceil(c.sampleRate*d),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;x=c.createBufferSource();x.buffer=b}x.connect(g).connect(out);x.start(t+s);x.stop(t+s+d+.02)})}
+const sfxLog=[];
+function sfx(name){if(!S.snd||S.mute)return;try{audio();sfxOn(ac,ac.destination,name,ac.currentTime+.01);sfxLog.push(name);if(sfxLog.length>30)sfxLog.shift()}catch{}}
