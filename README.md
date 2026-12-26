@@ -11,6 +11,7 @@
 | `views.js`、`lobby.js` | 各頁畫面 |
 | `more.js` | 固定團、急徵、排點記分、程度回報、球友、排行 |
 | `art.js`、`fx.js` | 角色與場景、動畫特效 |
+| `music.js` | 配樂，程式即時合成，沒有用外部音檔 |
 | `app.js` | 路由和事件 |
 
 `qrcode.js` 是 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT）。

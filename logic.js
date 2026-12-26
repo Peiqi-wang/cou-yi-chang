@@ -1,6 +1,6 @@
 // 狀態與規則。所有會改資料的動作都在 A，之後可逐一換成 API 呼叫。
 const KEY='cou-yi-chang-1';let S;
-let load=x=>{S=x&&x.v===1?x:seed();S.me.xp??=360;S.me.look??=[0,0,0,0,2];S.q??={join:0,ci:0,rate:0,make:0,got:{}};S.snd??=0;S.ev??=[];const n=Math.round((today()-S.day)/DAY);if(n>0){ // 隔天再開時，把未結束的範例往後移，避免全部過期
+let load=x=>{S=x&&x.v===1?x:seed();S.me.xp??=360;S.me.look??=[0,0,0,0,2];S.q??={join:0,ci:0,rate:0,make:0,got:{}};S.snd??=1;if(!S.sv2){S.sv2=1;S.snd=1;S.mus=1;S.mute=0}S.ev??=[];const n=Math.round((today()-S.day)/DAY);if(n>0){ // 隔天再開時，把未結束的範例往後移，避免全部過期
  [...S.games,...S.orders].forEach(g=>{if(!g.club&&!['done','released','refunded','cancel'].includes(g.st))g.t+=n*DAY});S.slots.forEach(s=>s.t+=n*DAY);S.day=today()}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const D=(id,def='')=>S.d[id]??def,clr=p=>Object.keys(S.d).forEach(k=>k.startsWith(p)&&delete S.d[k]);
