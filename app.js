@@ -1,5 +1,5 @@
 {
-const $=i=>document.getElementById(i),PARENT={game:'explore',user:'me',coach:'coaches',teach:'coaches',order:'mine',case:'help',places:'explore',clubs:'mine',club:'mine',pals:'me',rank:'arena',warm:'arena',credit:'me',level:'me',rules:'me',vip:'me',login:'me'};
+const $=i=>document.getElementById(i),PARENT={how:'arena',game:'explore',user:'me',coach:'coaches',teach:'coaches',order:'mine',case:'help',places:'explore',clubs:'mine',club:'mine',pals:'me',rank:'arena',warm:'arena',credit:'me',level:'me',rules:'me',vip:'me',login:'me'};
 let last='',pt=[innerWidth/2,innerHeight/2],oldXp=null;
 const io=new IntersectionObserver(es=>es.forEach(x=>{const s=x.target;s.classList.toggle('off',!x.isIntersecting);s.querySelectorAll&&s.pauseAnimations&&(x.isIntersecting&&!calm()?s.unpauseAnimations():s.pauseAnimations())}));
 const watch=r=>r.querySelectorAll('svg.pic,.pose svg').forEach(s=>io.observe(s));
