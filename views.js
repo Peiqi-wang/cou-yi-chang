@@ -32,7 +32,7 @@ const sos=(x)=>`<div class="box mt"><h3>現場需要幫忙</h3><p class="mt row"
 const none=()=>`<h1>找不到這一頁</h1><p class="mt">${lnk('回地圖','explore')}</p>`;
 
 const LIVE={
- list(){const r=search();return r.length?`<p class="mut" style="margin:14px 0">找到 ${r.length} 團</p><div class="grid">${r.map(card).join('')}</div>`:`<div class="box mt"><h3>目前沒有符合的團</h3><p>可以少選一個條件，或自己開一團。</p><p class="mt">${lnk('開團','create','btn p')}</p></div>`},
+ list(){const c=D('f-cat'),r=openGames().filter(g=>!c||g.cat===c);return r.length?`<p class="mut" style="margin:14px 0">找到 ${r.length} 團</p><div class="grid">${r.map(card).join('')}</div>`:`<div class="box mt"><h3>目前沒有符合的團</h3><p>可以少選一個條件，或自己開一團。</p><p class="mt">${lnk('開團','create','btn p')}</p></div>`},
  share(){const m=+D('n-max',defMax(D('n-cat','bad')))||0,c=+D('n-comp',0);return`每人約 <b class="big">${money(share())}</b>，還要找 ${Math.max(0,m-1)} 人`},
  split(){const c=+D('x-c',800)||0,b=+D('x-b',200)||0,n=+D('x-n',4)||1;return`總共 ${money(c+b)}，每人 <b class="big">${money(Math.ceil((c+b)/n))}</b>`},
  est(){const v=(k,d)=>+D(k,d)||0,o=v('x-o',200),p=v('x-p',400),m=v('x-m',30),vn=v('x-v',5),vf=v('x-vf',500),fx=v('x-fx',10000),cut=o*p*.2,sub=m*149,ven=vn*vf,pay=o*p*.028,ap=sub*.15,net=cut+sub+ven-pay-ap-fx,mx=Math.max(cut,sub,ven,pay,ap,fx,1);

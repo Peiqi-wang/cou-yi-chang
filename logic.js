@@ -1,12 +1,12 @@
 // 資料都放 S，按鈕按下去做的事都放 A
 // 以後接後端就從 A 這邊一個一個換
-const KEY=DEMO?'cou-yi-chang-2':'cou-yi-chang-real-1';let S;
+const KEY=DEMO?'cou-yi-chang-3':'cou-yi-chang-real-1';let S;
 let load=x=>{S=x&&x.v===1?x:seed();S.me.xp??=DEMO?360:0;S.me.look??=[0,0,0,0,2];S.q??={join:0,ci:0,rate:0,make:0,got:{}};S.snd??=1;if(!S.sv2){S.sv2=1;S.snd=1;S.mus=1;S.mute=0}S.ev??=[];const n=Math.round((today()-S.day)/DAY);if(n>0&&DEMO){ // 假資料的日期會過期，隔天打開就整批往後挪
  [...S.games,...S.orders].forEach(g=>{if(!g.club&&!['done','released','refunded','cancel'].includes(g.st))g.t+=n*DAY});S.slots.forEach(s=>s.t+=n*DAY);S.day=today()}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const D=(id,def='')=>S.d[id]??def,clr=p=>Object.keys(S.d).forEach(k=>k.startsWith(p)&&delete S.d[k]);
 const uid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*99),by=(a,id)=>a.find(x=>x.id===id);
-const usr=id=>id==='me'?S.me:id==='venue'?{n:'合作場館',star:5,att:100,tags:[],credit:100}:S.users[id],ven=id=>by(VENUES,id);
+const usr=id=>id==='me'?S.me:id==='venue'?{n:'合作場館',star:5,att:100,tags:[],credit:100}:S.users[id],ven=id=>by(VENUES,id)||by(REAL,id);
 const place=g=>g.priv?(g.host==='me'||g.my==='in'?g.area+' '+g.addr:g.area+'附近（核准後顯示地址）'):ven(g.v).n,area=g=>g.priv?g.area:ven(g.v).a;
 const go=h=>{location.hash=h},note=(w,g)=>S.notes.unshift({t:Date.now(),w,go:g,nw:1});
 let tt;const toast=m=>{const e=document.getElementById('toast');e.textContent=m;e.className='on';clearTimeout(tt);tt=setTimeout(()=>e.className='',3400)};

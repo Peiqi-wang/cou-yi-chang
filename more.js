@@ -1,11 +1,11 @@
 // 後來加的功能都丟這：固定團、急徵、排點、球友、月曆那些
-const UM={u1:['bad','中壢','初階'],u2:['bad','內壢','中階'],u3:['bad','板橋','系隊'],u4:['mj','內壢','會基本台數'],u5:['board','公館','玩過幾次'],u6:['board','中壢','老手局'],u7:['mj','內壢','新手友善'],u8:['bad','平鎮','新手'],u9:['mj','中壢','熟手']};
-const TY=['中壢','內壢','平鎮'],LV=['新手','初階','中階','系隊或熟手'],DOW='日一二三四五六';
+const UM={u1:['bad','中壢','初階'],u2:['bad','內壢','中階'],u3:['bad','內壢','系隊'],u4:['mj','內壢','會基本台數'],u5:['board','內壢','玩過幾次'],u6:['board','中壢','老手局'],u7:['mj','內壢','新手友善'],u8:['bad','中壢','新手'],u9:['mj','中壢','熟手']};
+const TY=['中壢','內壢'],LV=['新手','初階','中階','系隊或熟手'],DOW='日一二三四五六';
 const lvOf=u=>u==='me'?S.me.lv:(S.users[u].lv??=!DEMO?{ok:0,hi:0,lo:0}:{ok:8+u.charCodeAt(1)%4,hi:u==='u3'?0:1,lo:u==='u7'?5:1});
 const near4=g=>Object.entries(UM).filter(([u,[c,a]])=>c===g.cat&&!g.mem.includes(u)&&!g.pend.includes(u)&&!blocked(u)&&(a===area(g)||TY.includes(a)&&TY.includes(area(g)))).map(x=>x[0]);
 // 固定團這週打完，就自動開下週的
 function ensure(c){if(!c.on||S.games.some(g=>g.club===c.id&&['open','live'].includes(g.st)))return;const[h,m]=c.tm.split(':').map(Number);let d=0,t;do{t=at(d++,h,m)}while(new Date(t).getDay()!==c.dow||t<=Math.max(Date.now(),(c.last||0)+DAY));S.games.push({id:uid('g'),club:c.id,cat:c.cat,title:c.n,host:c.host,my:'in',t,h:c.h,v:c.v,fee:c.fee,max:c.max,mem:[...c.mem],wait:[],pend:[],rule:{...c.rule},note:'固定團每週自動開，請假的位置會開放給其他人。',st:'open'})}
-const load0=load;load=x=>{load0(x);const m=S.me;m.fav??=DEMO?['u2','u6']:[];m.lv??=DEMO?{ok:9,hi:2,lo:1}:{ok:0,hi:0,lo:0};m.alert??=1;S.clubs??=!DEMO?[]:[{id:'k1',n:'平鎮固定羽球團',cat:'bad',dow:(new Date().getDay()+3)%7,tm:'20:00',v:'v3',h:2,fee:200,max:8,mem:['u2','u1','u8','u3','me','u5'],host:'u2',rule:{level:'初階',ball:'羽毛球（均攤）',floor:'PU 地墊',rot:'雙打輪轉'},cnt:11,on:1}];
+const load0=load;load=x=>{load0(x);const m=S.me;m.fav??=DEMO?['u2','u6']:[];m.lv??=DEMO?{ok:9,hi:2,lo:1}:{ok:0,hi:0,lo:0};m.alert??=1;S.clubs??=!DEMO?[]:[{id:'k1',n:'中壢固定羽球團',cat:'bad',dow:(new Date().getDay()+3)%7,tm:'20:00',v:'v3',h:2,fee:200,max:8,mem:['u2','u1','u8','u3','me','u5'],host:'u2',rule:{level:'初階',ball:'羽毛球（均攤）',floor:'PU 地墊',rot:'雙打輪轉'},cnt:11,on:1}];
  if(DEMO&&!S.games.some(g=>g.id==='g8'))S.games.push({id:'g8',cat:'bad',title:'臨時少一個，快來救援',host:'u8',t:new Date().getHours()<17?at(0,20):at(1,12),h:2,v:'v3',fee:150,max:4,mem:['u8','u1','u2'],wait:[],pend:[],rule:{level:'新手',ball:'塑膠球',floor:'木地板',rot:'雙打輪轉'},note:'有人臨時生病，急徵一位。',st:'open',urg:1});
  S.games=S.games.filter(g=>!(g.club&&g.st==='open'&&g.t+g.h*36e5<Date.now()));S.clubs.forEach(ensure)};
 const j0=A.join;A.join=id=>{j0(id);const g=by(S.games,id);if(g.urg&&g.my==='pend'){g.pend=g.pend.filter(u=>u!=='me');g.mem.push('me');g.my='in';g.resc=1;toast('救援成功，直接加入')}};
