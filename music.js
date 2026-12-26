@@ -33,7 +33,7 @@ function bgm(){ // 只在使用者點過畫面後才會被呼叫，符合 iOS �
  try{audio()}catch{return}if(BGM.on)return;BGM.cur=BGM.want;BGM.i=0;BGM.r=rack(ac,ac.destination,.95);BGM.t=ac.currentTime+.08;
  BGM.on=setInterval(()=>{if(ac.state!=='running')return;const n=ac.currentTime;if(BGM.t<n-.2)BGM.t=n+.05;while(BGM.t<n+.35){if(BGM.want!==BGM.cur){BGM.cur=BGM.want;BGM.i=0}const s=SONG[BGM.cur];bar(ac,BGM.r.m,BGM.r.fx,s,BGM.i,BGM.t);BGM.t+=240/s.bpm;BGM.i=(BGM.i+1)%8}},90)}
 // 換頁時依場景換曲，會等到這一小節結束才換
-const scene=(name,x)=>{BGM.want=name==='game'?by(S.games,x[0])?.cat||'lobby':name==='club'?by(S.clubs,x[0])?.cat||'lobby':name==='create'?D('n-cat','bad'):'lobby'};
+const scene=(name,x)=>{BGM.want=name==='game'?by(S.games,x[0])?.cat||'lobby':name==='club'?by(S.clubs,x[0])?.cat||'lobby':name==='create'?D('n-cat','bad'):name==='warm'?'bad':name==='explore'&&S.d.pm?S.d.pm:'lobby'};
 const duck=on=>{if(BGM.r)BGM.r.m.gain.setTargetAtTime(on?.35:.95,ac.currentTime,.12)};
 A.mute=()=>{S.mute=S.mute?0:1;toast(S.mute?'已靜音':'聲音已打開')};A.mus=()=>{S.mus=S.mus?0:1};
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){bgm();ac.suspend().catch(()=>{})}else{audio();bgm()}});
