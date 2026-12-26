@@ -23,16 +23,18 @@ function pins(){if(!MP)return;MK.clearLayers();
  const o=groups(),c=D('f-cat');VENUES.filter(v=>!o[v.id]&&(!c||vc(v,c))).forEach(v=>mk(vpos(v),pin(v.c,ART[v.c],'','sm'),v.n,()=>openPop(v.id)));
  Object.values(o).forEach(x=>mk(x.at,gpin(x),x.gs[0].title,()=>openPop(x.k),300));
  if(SEL&&PO&&MP.hasLayer(PO)){if(o[SEL])PO.setContent(bub(o[SEL]));else if(by(VENUES,SEL))PO.setContent(vbub(by(VENUES,SEL)));else MP.closePopup()}}
+// 拉遠就把圖釘縮小，才不會疊成一團
+const zf=()=>{MEL.classList.toggle('far',MP.getZoom()<14);MEL.classList.toggle('far2',MP.getZoom()<12.75)};
 const redraw=()=>dispatchEvent(new Event('redraw'));
 // 整頁會一直重畫，地圖只建一次，搬來搬去就好，不然每按一下都會閃
 function mapHook(name){const s=document.getElementById('mapslot');if(!s){MODE='';return}const md=name==='create'?'pick':'home',ch=md!==MODE;MODE=md;
  if(!MEL){MEL=document.createElement('div');MEL.id='map';s.append(MEL);MP=L.map(MEL,{zoomControl:false,zoomSnap:.25,minZoom:9,maxZoom:18}).setView(MID[S.me.area]||MID.中壢,13);MP.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).on('tileerror',()=>MEL.classList.add('off')).on('tileload',()=>MEL.classList.remove('off')).addTo(MP);
-  const zf=()=>MEL.classList.toggle('far',MP.getZoom()<14);MP.on('zoomend',zf);MK=L.layerGroup().addTo(MP);MP.on('popupclose',x=>{if(x.popup===PO)SEL=''});MP.on('click',x=>{if(MODE!=='pick')return;S.d['n-pin']=[+x.latlng.lat.toFixed(5),+x.latlng.lng.toFixed(5)];save();redraw()})}
+  MP.on('zoomend',zf);MK=L.layerGroup().addTo(MP);MP.on('popupclose',x=>{if(x.popup===PO)SEL=''});MP.on('click',x=>{if(MODE!=='pick')return;S.d['n-pin']=[+x.latlng.lat.toFixed(5),+x.latlng.lng.toFixed(5)];save();redraw()})}
  else s.append(MEL);
  MP.invalidateSize({pan:false});if(ch){MP.closePopup();SEL='';if(md==='home')home();else{const v=by(VENUES,D('n-v'))||VENUES.find(v=>vc(v,D('n-cat','bad')));MP.setView(D('n-pin',null)||vpos(v),14,{animate:false})}}pins();if(mePos)putMe()}
 // 一打開先看自己那一區，把活動都框進來，沒活動就框場館
-function home(){const a=MID[S.me.area]||MID.中壢,o=Object.values(groups()).map(o=>o.at),p=(o.length?o:VENUES.map(vpos)).filter(p=>Math.hypot(p[0]-a[0],p[1]-a[1])<.045);MP.fitBounds(L.latLngBounds(p.length?p:[a]),{paddingTopLeft:[56,(innerWidth<900?250:150)+(window.name==='iphone'?120:76)],paddingBottomRight:[90,innerWidth<900?215:130],maxZoom:14,animate:false});MEL.classList.toggle('far',MP.getZoom()<14)}
+function home(){const a=MID[S.me.area]||MID.中壢,o=Object.values(groups()).map(o=>o.at),p=(o.length?o:VENUES.map(vpos)).filter(p=>Math.hypot(p[0]-a[0],p[1]-a[1])<.045);MP.fitBounds(L.latLngBounds(p.length?p:[a]),{paddingTopLeft:[56,innerHeight<650?170:(innerWidth<900?250:150)+(window.name==='iphone'?120:76)],paddingBottomRight:[90,innerWidth<900?215:130],maxZoom:14,animate:false});if(MP.getZoom()<12.5)MP.setZoom(12.5,{animate:false});zf()}
 function putMe(){meMk?.remove();meMk=L.marker(mePos,{icon:L.divIcon({className:'mk meat',html:`<div class="mkb">${bust('me')}</div>`,iconSize:[52,52],iconAnchor:[26,26]}),title:'你在這裡',alt:'你在這裡',zIndexOffset:400}).addTo(MP)}
 Object.assign(A,{
  locate(){if(!navigator.geolocation)return toast('這個瀏覽器不能定位');toast('定位中');navigator.geolocation.getCurrentPosition(p=>{mePos=[p.coords.latitude,p.coords.longitude];if(MODE!=='home')return;putMe();MP.setView(mePos,15);toast('這是你的位置，只有你看得到')},()=>toast('沒有定位權限，到手機設定打開才能用'),{enableHighAccuracy:true,timeout:9000})},

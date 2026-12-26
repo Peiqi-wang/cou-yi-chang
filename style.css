@@ -161,3 +161,7 @@ button.hb1{height:46px;min-height:46px;padding:0 8px;border-width:3px}
 #map.far .mkb .s0,#map.far .mkb .s1{display:none}#map.far .mk em{right:-9px;font-size:12px;padding:0 5px}#map.far .mk:not(.sm):not(.meat){width:54px!important;height:64px!important;margin-left:-27px!important;margin-top:-64px!important}#map.far .mk:not(.sm):not(.meat) .mkb>.bust{width:42px;height:42px}#map.far .mkb .ct{left:-9px;top:-9px;width:26px;height:26px}
 /* 拉遠的時候時間會擠在一起，拉近再顯示 */
 #map.far .mk small{display:none}
+
+#map.far2 .mk:not(.sm):not(.meat){width:42px!important;height:50px!important;margin-left:-21px!important;margin-top:-50px!important}#map.far2 .mk:not(.sm):not(.meat) .mkb{inset:0 0 8px;border-width:2.500px}#map.far2 .mk:not(.sm):not(.meat) .mkb>.bust{width:33px;height:33px}#map.far2 .mkb>i{width:11px;height:11px;margin-left:-6px;bottom:-8px}#map.far2 .mkb .ct{width:21px;height:21px;left:-8px;top:-6px;border-width:2px}#map.far2 .ct svg{width:15px}#map.far2 .mk em{font-size:11px;top:-9px;right:-10px;padding:0 4px;border-width:2px}
+/* 下面七顆 */
+@media(max-width:899px){#nav{left:8px;right:8px;padding:0 2px}#nav a{min-width:0;font-size:12.5px;white-space:nowrap}#nav svg{width:28px;height:28px}#nav .plus svg{width:52px;height:52px}}
