@@ -1,5 +1,5 @@
 {
-const $=i=>document.getElementById(i),PARENT={game:'explore',user:'explore',coach:'coaches',teach:'coaches',order:'mine',case:'help',places:'explore',clubs:'explore',club:'explore',pals:'explore',rank:'explore',warm:'explore'};
+const $=i=>document.getElementById(i),PARENT={game:'explore',arena:'explore',warm:'explore',rank:'explore',places:'explore',user:'me',coach:'me',coaches:'me',teach:'me',order:'me',mine:'me',case:'me',help:'me',clubs:'me',club:'me',pals:'me',credit:'me',level:'me',rules:'me',vip:'me',login:'me'};
 let last='',pt=[innerWidth/2,innerHeight/2],oldXp=null;
 const io=new IntersectionObserver(es=>es.forEach(x=>{const s=x.target;s.classList.toggle('off',!x.isIntersecting);s.querySelectorAll&&s.pauseAnimations&&(x.isIntersecting&&!calm()?s.unpauseAnimations():s.pauseAnimations())}));
 const watch=r=>r.querySelectorAll('svg.pic,.pose svg').forEach(s=>io.observe(s));
@@ -10,13 +10,13 @@ function render(keep){
  if(m.st==='restricted'&&Date.now()>m.until)m.st='active';
  const raw=V[name](...x),nw=S.notes.filter(z=>z.nw).length,l=lv(m.xp);
  $('top').innerHTML=(m.in?`<a class="hud" href="#me" aria-label="我的頁面，等級 ${l}">${bust('me')}<b class="lvl">${l}</b><span class="who"><b>${e(m.n)}</b><span class="bar"><i style="width:${m.xp%100}%"></i></span></span></a>`:'<a class="btn p" href="#login">登入</a>')+`<a class="logo" href="#explore" aria-label="湊一場首頁"><i>湊</i><i>一</i><i>場</i></a><a class="hb1" href="#credit" aria-label="信用分 ${m.credit}"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 24 7V14Q23 22 14 26 5 22 4 14V7Z" fill="#19b58b" stroke="#14204a" stroke-width="2.4" stroke-linejoin="round"/><path d="m9 14 4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><b>${m.credit}</b></a><button type="button" class="hb1" data-a="mute" aria-label="${S.mute?'打開聲音':'靜音'}"><svg viewBox="0 0 28 28" aria-hidden="true"><g stroke="#14204a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11h5l7-6v18l-7-6H4Z" fill="#ffcc2f"/><path d="${S.mute?'m20 11 6 6m0-6-6 6':'M20 10q3 4 0 8M23.5 7q5 7 0 14'}" fill="none"/></g></svg></button><a class="hb1 bell ${nw?'new':''}" href="#notes" aria-label="通知${nw?'，'+nw+' 則新的':''}"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 20Q8 17 8 12 8 5 14 5T20 12Q20 17 23 20Z" fill="#ffcc2f" stroke="#14204a" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 23q3 3 6 0" fill="none" stroke="#14204a" stroke-width="2.6" stroke-linecap="round"/></svg>${nw?`<em>${nw}</em>`:''}</a>`;
- if(!keep||!$('nav').children.length)$('nav').innerHTML=[['explore','大廳'],['coaches','陪練'],['create','開團'],['mine','行程'],['record','戰績']].map(([h,t])=>`<a class="${h==='create'?'plus':''}" href="#${h}" ${cur===h?'aria-current="page"':''}>${ico(h)}<span>${t}</span></a>`).join('')+[['clubs','固定團'],['pals','球友'],['places','找場館'],['help','客服'],['vip','會員'],['venue','場館後台'],['admin','管理後台']].filter(x=>!LATER[x[0]]).map(([h,t])=>`<a class="wide" href="#${h}" ${cur===h?'aria-current="page"':''}>${t}</a>`).join('');
+ if(!keep||!$('nav').children.length)$('nav').innerHTML=[['explore','地圖'],['create','開團'],['record','戰績'],['me','我的']].map(([h,t])=>`<a class="${h==='create'?'plus':''}" href="#${h}" ${cur===h?'aria-current="page"':''}>${ico(h)}<span>${t}</span></a>`).join('')+[['arena','配對競技'],['mine','行程'],['coaches','陪練'],['clubs','固定團'],['pals','球友'],['places','找場館'],['help','客服'],['vip','會員'],['venue','場館後台'],['admin','管理後台']].filter(x=>!LATER[x[0]]).map(([h,t])=>`<a class="wide" href="#${h}" ${cur===h?'aria-current="page"':''}>${t}</a>`).join('');
  scene(name,x);const M=$('main'),sc=[...document.querySelectorAll('.chips')].map(c=>c.scrollLeft);
- io.disconnect();M.innerHTML=['explore','coaches','places','warm'].includes(name)?raw:panels(raw);M.className='v-'+name+(keep?'':' enter');watch(M);
+ io.disconnect();M.innerHTML=['explore','arena','coaches','places','warm'].includes(name)?raw:panels(raw);M.className='v-'+name+(keep?'':' enter');watch(M);
  M.querySelectorAll('.card,.panel,.stage,.q,.badge,.bars>div').forEach((c,i)=>c.style.setProperty('--i',Math.min(i,12)));
  if(keep){document.querySelectorAll('.chips').forEach((c,i)=>c.scrollLeft=sc[i]||0);if(f)$(f)?.focus({preventScroll:true})}
  document.querySelectorAll('.chat').forEach(c=>c.scrollTop=c.scrollHeight);
- if(name==='warm')warm($('wc'));const h=location.hash;if(h!==last){if(last)scrollTo(0,0);last=h}
+ mapHook(name);if(name==='warm')warm($('wc'));const h=location.hash;if(h!==last){if(last)scrollTo(0,0);last=h}
 }
 // 做完哪些事要跳大畫面。沒成功就不會跳
 const G=id=>by(S.games,id),O=id=>by(S.orders,id),art=g=>hero('me',g);
@@ -49,6 +49,7 @@ const run=(a,x)=>{const h=location.hash,b=mark(),l0=lv(S.me.xp);A[a](x);const ch
  save();if(location.hash===h)render(true);
  if(ch&&SHOW[a]){const f=SHOW[a](x);if(f)[].concat(f()).forEach(show);if(S.tu){const p=S.tu;S.tu=0;show({t:'晉升'+TIER[tier(p)][0],s:'繼續往上打',art:emb(p,'xl'),tone:'gold',conf:1,snd:[523,659,784,1047,1319,1568]})}}else if(a!=='pick')beep(440);
  const l1=lv(S.me.xp);if(l1>l0)show({t:'升到 '+l1+' 等',s:rank(l1),art:hero('me',S.me.like),tone:'gold',conf:1,snd:[523,659,784,1047,1319]})};
+addEventListener('redraw',()=>render(true));
 document.addEventListener('pointerdown',ev=>{pt=[ev.clientX,ev.clientY]},true);
 document.addEventListener('click',ev=>{if(ev.target.closest('#fx'))return closeFx();const b=ev.target.closest('[data-a]');if(b)run(b.dataset.a,b.dataset.x);else if(ev.target.closest('a[href^="#"]'))beep(520,680)});
 document.addEventListener('keydown',ev=>{if(!FX.on)return;if(ev.key==='Escape')closeFx();if(ev.key==='Tab')ev.preventDefault()});

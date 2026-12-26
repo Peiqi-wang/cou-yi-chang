@@ -5,6 +5,7 @@ const SONG={
  bad:{bpm:138,ch:'Am F C G Am F G C',lead:'saw',drum:'fast',mel:['A4 C5 E5 A5 . G5 E5 -','F5 . A5 . G5 F5 C5 -','E5 G5 C6 . B5 G5 E5 G5','D5 . G5 . B5 A5 G5 -','A5 - A5 G5 E5 . C5 D5','F5 - F5 E5 C5 . A4 C5','D5 G5 B5 . D6 B5 G5 B5','C6 . . G5 C6 . - -']},
  board:{bpm:98,sw:.3,ch:'Gm7 C7 FM Dm7 Gm7 C7 FM FM',lead:'vibe',drum:'brush',mel:['- D5 F5 . A5 G5 F5 D5','E5 . - G4 Bb4 D5 E5 -','- A4 C5 E5 . C5 A4 -','F5 . D5 - A4 . - -','- D5 F5 . Bb5 A5 G5 F5','E5 G5 . E5 D5 . Bb4 -','A4 C5 . F5 E5 . C5 -','F5 . . - C5 F5 . -']},
  mj:{bpm:88,ch:'C5 A5m G5 C5 A5m D5 G5 C5',lead:'zheng',drum:'wood',mel:['E5 . G5 A5 . G5 E5 D5','C5 . D5 E5 . . A4 -','G4 . A4 C5 D5 . E5 D5','C5 . . . - G4 A4 C5','E5 . A5 . G5 E5 G5 .','D5 . E5 G5 A5 . . -','G5 E5 D5 . C5 A4 C5 D5','C5 . . . . - - -']}};
+SONG.pk=SONG.bk=SONG.bad;
 const CH={C:'C E G',Am:'A C E',F:'F A C',G:'G B D',Em:'E G B','Gm7':'G Bb D F','C7':'C E G Bb',FM:'F A C E','Dm7':'D F A C',C5:'C G D','A5m':'A E G',G5:'G D A',D5:'D A E'},NT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const mid=n=>{const m=n.match(/^([A-G])(b?)(\d)$/);return 12*(+m[3]+1)+NT[m[1]]-(m[2]?1:0)},hz=n=>440*2**((n-69)/12);
 let nz;
@@ -33,7 +34,7 @@ function bgm(){ // iPhone 一定要先點過畫面才放得出聲音
  try{audio()}catch{return}if(BGM.on)return;BGM.cur=BGM.want;BGM.i=0;BGM.r=rack(ac,ac.destination,.95);BGM.t=ac.currentTime+.08;
  BGM.on=setInterval(()=>{if(ac.state!=='running')return;const n=ac.currentTime;if(BGM.t<n-.2)BGM.t=n+.05;while(BGM.t<n+.35){if(BGM.want!==BGM.cur){BGM.cur=BGM.want;BGM.i=0}const s=SONG[BGM.cur];bar(ac,BGM.r.m,BGM.r.fx,s,BGM.i,BGM.t);BGM.t+=240/s.bpm;BGM.i=(BGM.i+1)%8}},90)}
 // 換頁就換歌，不過會等這小節彈完，不然很突兀
-const scene=(name,x)=>{BGM.want=name==='game'?by(S.games,x[0])?.cat||'lobby':name==='club'?by(S.clubs,x[0])?.cat||'lobby':name==='create'?D('n-cat','bad'):name==='warm'?'bad':name==='explore'&&S.d.pm?S.d.pm:'lobby'};
+const scene=(name,x)=>{BGM.want=name==='game'?by(S.games,x[0])?.cat||'lobby':name==='club'?by(S.clubs,x[0])?.cat||'lobby':name==='create'?D('n-cat','bad'):name==='warm'?'bad':name==='arena'&&S.d.pm?S.d.pm:'lobby'};
 const duck=on=>{if(BGM.r)BGM.r.m.gain.setTargetAtTime(on?.35:.95,ac.currentTime,.12)};
 A.mute=()=>{S.mute=S.mute?0:1;toast(S.mute?'已靜音':'聲音已打開')};A.mus=()=>{S.mus=S.mus?0:1};
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){bgm();ac.suspend().catch(()=>{})}else{audio();bgm()}});
