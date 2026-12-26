@@ -69,6 +69,5 @@ if(DEMO)document.documentElement.classList.add('demo');
 if(window.name==='iphone')document.documentElement.classList.add('ip');
 let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
 const boot=d=>{load(d?.v===1&&!d.real===DEMO?d:old);sky();setInterval(sky,18e5);render()};
-window.claude?.hot?.snapshot(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+boot();
 }
