@@ -1,6 +1,6 @@
 // 狀態與規則。所有會改資料的動作都在 A，之後可逐一換成 API 呼叫。
-const KEY='cou-yi-chang-1';let S;
-let load=x=>{S=x&&x.v===1?x:seed();S.me.xp??=360;S.me.look??=[0,0,0,0,2];S.q??={join:0,ci:0,rate:0,make:0,got:{}};S.snd??=1;if(!S.sv2){S.sv2=1;S.snd=1;S.mus=1;S.mute=0}S.ev??=[];const n=Math.round((today()-S.day)/DAY);if(n>0){ // 隔天再開時，把未結束的範例往後移，避免全部過期
+const KEY=DEMO?'cou-yi-chang-1':'cou-yi-chang-real-1';let S;
+let load=x=>{S=x&&x.v===1?x:seed();S.me.xp??=DEMO?360:0;S.me.look??=[0,0,0,0,2];S.q??={join:0,ci:0,rate:0,make:0,got:{}};S.snd??=1;if(!S.sv2){S.sv2=1;S.snd=1;S.mus=1;S.mute=0}S.ev??=[];const n=Math.round((today()-S.day)/DAY);if(n>0&&DEMO){ // 隔天再開時，把未結束的範例往後移，避免全部過期
  [...S.games,...S.orders].forEach(g=>{if(!g.club&&!['done','released','refunded','cancel'].includes(g.st))g.t+=n*DAY});S.slots.forEach(s=>s.t+=n*DAY);S.day=today()}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const D=(id,def='')=>S.d[id]??def,clr=p=>Object.keys(S.d).forEach(k=>k.startsWith(p)&&delete S.d[k]);
@@ -10,7 +10,7 @@ const place=g=>g.priv?(g.host==='me'||g.my==='in'?g.area+' '+g.addr:g.area+'附�
 const go=h=>{location.hash=h},note=(w,g)=>S.notes.unshift({t:Date.now(),w,go:g,nw:1});
 let tt;const toast=m=>{const e=document.getElementById('toast');e.textContent=m;e.className='on';clearTimeout(tt);tt=setTimeout(()=>e.className='',3400)};
 const credit=(n,w)=>{S.me.credit=Math.max(0,Math.min(100,S.me.credit+n));S.log.unshift({t:Date.now(),n,w})};
-const can=()=>{const m=S.me;if(!m.in){toast('請先登入並驗證手機');go('login');return false}if(m.st!=='active'){toast(m.st==='banned'?'帳號已停權，不能使用這個功能':'帳號暫停中，現在不能開團、報名或預約');go('credit');return false}return true};
+let can=()=>{const m=S.me;if(!m.in){toast('請先登入並驗證手機');go('login');return false}if(m.st!=='active'){toast(m.st==='banned'?'帳號已停權，不能使用這個功能':'帳號暫停中，現在不能開團、報名或預約');go('credit');return false}return true};
 const left=g=>g.max-g.mem.length,late=x=>x.t-Date.now()<DAY;
 const rate=o=>(o.role==='coach'?S.me.coach.done:by(S.coaches,o.c).orders)>=20?.15:.2;
 const other=o=>o.role==='coach'?o.cu:by(S.coaches,o.c).u;

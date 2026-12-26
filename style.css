@@ -133,3 +133,5 @@ button.hb1{height:46px;min-height:46px;padding:0 8px;border-width:3px}
 .sad{animation:sad .45s}.sad>h2{color:#dbe4f5}@keyframes sad{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 @media(max-width:460px){.chips{gap:11px 7px}.chips button{padding-inline:13px}}
 @media(max-width:380px){.chips{gap:10px 5px;padding-inline:0}.chips button{padding-inline:9px}}@media(max-width:350px){#top .logo{display:none}}
+#top .btn{white-space:nowrap;flex:none}
+.demo body::before{content:"示範資料";position:fixed;z-index:30;right:0;top:46%;writing-mode:vertical-rl;background:#cf2a22;color:#fff;font-weight:900;font-size:14px;padding:12px 5px;border-radius:10px 0 0 10px;pointer-events:none}
